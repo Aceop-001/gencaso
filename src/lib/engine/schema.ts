@@ -12,6 +12,7 @@
 export type ProtocolId =
   | "mock"
   | "cefi"
+  | "spot-dex"
   | "hyperliquid"
   | "polymarket"
   | "bulk"
@@ -32,7 +33,7 @@ export type ProtocolId =
   | "sxbet"
   | "predictfun";
 
-export type Category = "perp" | "prediction" | "nft" | "account";
+export type Category = "perp" | "prediction" | "nft" | "spot" | "account";
 
 export type EventType =
   // Perpetuals
@@ -53,6 +54,9 @@ export type EventType =
   // NFTs
   | "NFT_BUY"
   | "NFT_SELL"
+  // Spot tokens (DEX swaps): the token received is a buy, the token given up is a sell
+  | "SPOT_BUY"
+  | "SPOT_SELL"
   // Account-level
   | "REWARD"
   | "DEPOSIT"
@@ -130,6 +134,7 @@ export const CLOSING_TYPES: ReadonlySet<EventType> = new Set<EventType>([
   "PM_SETTLE_LOSS",
   "PM_MERGE",
   "NFT_SELL",
+  "SPOT_SELL",
 ]);
 
 export interface ProviderReport {

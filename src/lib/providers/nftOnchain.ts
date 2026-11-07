@@ -39,7 +39,7 @@ export const ONCHAIN_CHAINS: { chain: string; host: string; native: "ETH" | "POL
 ];
 
 /** Base, Arbitrum and Polygon refuse anonymous requests without one (HTTP 403). */
-const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; Gencaso/1.0)" };
+export const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; Gencaso/1.0)" };
 
 const MAX_NFT_PAGES = 20; // 50 NFT moves per page, newest first
 const MAX_PAYMENT_PAGES = 30; // per payment list; read only back to the oldest NFT move
@@ -59,8 +59,8 @@ const DUST = 1e-9;
 export const isPositionNft = (token: { symbol?: string | null; name?: string | null }) =>
   /-POS$/i.test(token.symbol ?? "") || /positions? nft|liquidity position/i.test(token.name ?? "");
 
-interface BsAddr { hash: string }
-interface BsTransfer {
+export interface BsAddr { hash: string }
+export interface BsTransfer {
   transaction_hash: string;
   timestamp: string;
   from: BsAddr;
@@ -79,9 +79,9 @@ interface BsTx {
   token_transfers: BsTransfer[] | null;
   token_transfers_overflow: boolean | null;
 }
-interface BsInternal { transaction_hash: string; timestamp?: string; from: BsAddr; to: BsAddr | null; value: string; success?: boolean | null; error?: string | null }
+export interface BsInternal { transaction_hash: string; timestamp?: string; from: BsAddr; to: BsAddr | null; value: string; success?: boolean | null; error?: string | null }
 /** A transaction from the wallet-wide `transactions` list (the wallet sent it or was its direct recipient). */
-interface BsWalletTx { hash: string; timestamp: string; status: string | null; value: string; from: BsAddr; to: BsAddr | null }
+export interface BsWalletTx { hash: string; timestamp: string; status: string | null; value: string; from: BsAddr; to: BsAddr | null }
 
 export interface OnchainResult {
   sales: OsSale[];
@@ -208,7 +208,7 @@ const tsOf = (item: { timestamp?: string }) => (item.timestamp ? Date.parse(item
  * item is older than it), at the page cap, or when the budget runs out.
  * `complete` = everything back to `until` (or the whole list) was read.
  */
-async function listPages<T extends { timestamp?: string }>(
+export async function listPages<T extends { timestamp?: string }>(
   http: ProviderHttp,
   provider: string,
   url: string,
@@ -236,7 +236,7 @@ async function listPages<T extends { timestamp?: string }>(
   return { items, complete: false, oldest };
 }
 
-const groupBy = <T extends { transaction_hash: string }>(items: T[]) => {
+export const groupBy = <T extends { transaction_hash: string }>(items: T[]) => {
   const m = new Map<string, T[]>();
   for (const it of items) m.set(it.transaction_hash, [...(m.get(it.transaction_hash) ?? []), it]);
   return m;
