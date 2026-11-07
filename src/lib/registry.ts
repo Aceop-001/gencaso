@@ -52,6 +52,7 @@ export const PROTOCOLS: ProtocolEntry[] = [
       "Only the 10,000 most recent fills are available from the API — older history is reported as missing.",
       "closedPnl is reported by Hyperliquid per fill, excluding fees.",
       "Spot fills (coin names starting with @ or containing /) are excluded — out of scope.",
+      "Vault withdrawals (HLP and user vaults) realize net withdrawn − deposit basis; checked on 12 HLP depositors against Hyperliquid's own realized vault P&L (exact).",
     ],
   },
   {

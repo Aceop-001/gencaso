@@ -32,7 +32,7 @@ export interface HlFill {
 export interface HlLedger {
   time: number;
   hash: string;
-  delta: { type: string; usdc?: string; amount?: string; fee?: string; token?: string; coin?: string; szi?: string; fundingRate?: string };
+  delta: { type: string; usdc?: string; amount?: string; fee?: string; token?: string; coin?: string; szi?: string; fundingRate?: string; vault?: string; basis?: string; netWithdrawnUsd?: string; requestedUsd?: string; commission?: string; closingCost?: string };
 }
 
 const num = (s: string | undefined) => (s === undefined ? 0 : Number(s));
@@ -100,6 +100,46 @@ export function normalizeFunding(l: HlLedger, account: string): FinancialEvent {
   };
 }
 
+/** Hyperliquid's protocol vault (HLP); other vault addresses are user-run vaults. */
+export const HLP_VAULT = "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303";
+const vaultName = (v?: string) => (v?.toLowerCase() === HLP_VAULT ? "HLP vault" : `Vault ${(v ?? "").slice(0, 6)}…${(v ?? "").slice(-4)}`);
+
+/**
+ * Vault withdrawal → realized gain/loss: netWithdrawnUsd − basis (basis = what was deposited for the
+ * withdrawn part; the leader's commission and closing costs are already taken out of netWithdrawnUsd).
+ * Verified 2026-11-07 on 12 HLP depositors: the sum equals Hyperliquid's own realized vault P&L
+ * (follower allTimePnl − current pnl) to the cent.
+ */
+export function normalizeVaultWithdraw(l: HlLedger, account: string, openedAt?: number): FinancialEvent {
+  const net = num(l.delta.netWithdrawnUsd);
+  const basis = num(l.delta.basis);
+  const fees = num(l.delta.commission) + num(l.delta.closingCost);
+  return {
+    id: `hl-ledger-${l.hash}-vaultWithdraw-${l.time}`,
+    protocol: "hyperliquid",
+    chain: "Hyperliquid L1",
+    account,
+    timestamp: l.time,
+    category: "perp",
+    type: "PERP_CLOSE",
+    asset: vaultName(l.delta.vault),
+    market: { id: l.delta.vault ?? "vault", name: vaultName(l.delta.vault) },
+    quantity: net,
+    entryValueUsd: basis,
+    exitValueUsd: net,
+    realizedPnlUsd: net - basis,
+    feeUsd: 0,
+    fundingUsd: 0,
+    openedAt,
+    fiat: USDC_FIAT,
+    source: "Hyperliquid Info API · userNonFundingLedgerUpdates (vaultWithdraw)",
+    txHash: realHash(l.hash),
+    verification: "verified",
+    confidence: 1,
+    notes: `Vault withdrawal: received ${net.toFixed(2)} USDC for a deposit basis of ${basis.toFixed(2)}${fees ? ` (leader commission and closing costs ${fees.toFixed(2)} already deducted)` : ""}`,
+  };
+}
+
 export function normalizeLedger(l: HlLedger, account: string): FinancialEvent | null {
   const t = l.delta.type;
   const amount = Math.abs(num(l.delta.usdc ?? l.delta.amount));
@@ -129,6 +169,23 @@ export function normalizeLedger(l: HlLedger, account: string): FinancialEvent | 
     confidence: type === "TRANSFER" ? 0.8 : 1,
     notes: type === "TRANSFER" ? `Ledger type "${t}" — internal movement, not trading P&L` : undefined,
   };
+}
+
+/** Ledger rows → events; vault withdrawals realize P&L, holding period from the latest deposit to that vault. */
+export function ledgerEvents(rows: HlLedger[], account: string): FinancialEvent[] {
+  const lastDeposit = new Map<string, number>();
+  const out: FinancialEvent[] = [];
+  for (const l of [...rows].sort((a, b) => a.time - b.time)) {
+    const vault = (l.delta.vault ?? "").toLowerCase();
+    if (l.delta.type === "vaultDeposit" && vault) lastDeposit.set(vault, l.time);
+    if (l.delta.type === "vaultWithdraw") {
+      out.push(normalizeVaultWithdraw(l, account, lastDeposit.get(vault)));
+      continue;
+    }
+    const e = normalizeLedger(l, account);
+    if (e) out.push(e);
+  }
+  return out;
 }
 
 async function pageByTime<T extends { time: number }>(
@@ -186,7 +243,7 @@ export const HyperliquidDataProvider: DataProvider = {
     const events: FinancialEvent[] = [
       ...perpFills.map((f) => normalizeFill(f, address)),
       ...funding.rows.filter((l) => l.delta.type === "funding").map((l) => normalizeFunding(l, address)),
-      ...ledger.rows.map((l) => normalizeLedger(l, address)).filter((e): e is FinancialEvent => e !== null),
+      ...ledgerEvents(ledger.rows, address),
     ];
 
     const openPositions: OpenPosition[] = (state.assetPositions ?? []).map(({ position: p }) => ({

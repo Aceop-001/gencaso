@@ -26,7 +26,7 @@ const INCREMENTAL: Record<string, boolean> = { hyperliquid: true, polymarket: fa
 const PROVIDERS: DataProvider[] = [MockDataProvider, HyperliquidDataProvider, PolymarketDataProvider, BulkDataProvider, HertzFlowDataProvider, GMXDataProvider, JupiterPerpsDataProvider, OpenSeaDataProvider];
 
 /** Bump when the normalized event shape changes, so older cached events are refetched in full. */
-const EVENT_SCHEMA = 3; // 2: txHash + market slug for source links; 3: NFT events
+const EVENT_SCHEMA = 4; // 2: txHash + market slug for source links; 3: NFT events; 4: Hyperliquid vault withdrawals realize P&L
 
 interface CacheEntry {
   schema?: number;
