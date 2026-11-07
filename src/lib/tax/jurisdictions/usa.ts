@@ -1,4 +1,5 @@
 import { COMMON_UNCERTAINTIES, finalUsd, inYearCount, isPerp, localize, money, nftResults, nftUncertainties, progressiveTax, sum, utcYear, type Bracket } from "../common";
+import { spotSales, spotSummary, spotUncertainties } from "../spot";
 import type { Jurisdiction, TaxInput, TaxLine, TaxResult } from "../types";
 
 /**
@@ -73,8 +74,10 @@ export const UnitedStates: Jurisdiction = {
     // Capital treatment: each closing event is a disposition; fees reduce proceeds; funding assumed part of the contract's gain/loss.
     const isLong = (r: (typeof rows)[number]) => r.e.openedAt !== undefined && r.e.timestamp - r.e.openedAt > YEAR_MS;
     const tradeRows = rows.filter((r) => r.e.type !== "REWARD");
-    const longTerm = sum(tradeRows.filter(isLong), (r) => r.realized - r.fee);
-    const shortTerm = sum(tradeRows.filter((r) => !isLong(r)), (r) => r.realized + r.funding - r.fee);
+    // Spot tokens are property (Notice 2014-21): FIFO lots, each slice short- or long-term by its own holding period
+    const spot = spotSummary(spotSales(input, "USD", "fifo").sales, YEAR_MS);
+    const longTerm = sum(tradeRows.filter(isLong), (r) => r.realized - r.fee) + spot.long;
+    const shortTerm = sum(tradeRows.filter((r) => !isLong(r)), (r) => r.realized + r.funding - r.fee) + spot.short;
     const perpNet = sum(tradeRows.filter(isPerp), (r) => r.realized + r.funding - r.fee);
     const pmNet = sum(tradeRows.filter((r) => r.e.category === "prediction"), (r) => r.realized - r.fee);
     // NFT sales are dispositions of property (Notice 2014-21) and are already in the totals above
@@ -113,16 +116,16 @@ export const UnitedStates: Jurisdiction = {
     const niit = NIIT_RATE * Math.max(0, Math.min(nii, magi - NIIT_THRESHOLD));
 
     lines.push({
-      label: nft.count ? "Short-term capital gains (perps, prediction markets, NFTs)" : "Short-term capital gains (perps + prediction markets)",
+      label: `Short-term capital gains (${["perps", "prediction markets", nft.count ? "NFTs" : "", spot.count ? "spot tokens" : ""].filter(Boolean).join(", ")})`,
       category: "Short-term capital gain/loss",
       baseLocal: money(shortTerm),
       rate: "Ordinary rates 10–37%",
       taxLocal: money(st > 0 ? stAndRewardsTax * (st / (st + rewards || 1)) : 0),
       rule: "IRC §1222(1)/(2); §1(j) rate schedule",
-      explanation: `Perps net ${usd(perpNet)} (realized + funding − fees); prediction markets net ${usd(pmNet)}${nft.count ? `; NFTs held ≤ 1 year net ${usd(nft.short)}` : ""}. Positions held ≤ 1 year are short-term and taxed as ordinary income.`,
+      explanation: `Perps net ${usd(perpNet)} (realized + funding − fees); prediction markets net ${usd(pmNet)}${nft.count ? `; NFTs held ≤ 1 year net ${usd(nft.short)}` : ""}${spot.count ? `; spot tokens held ≤ 1 year net ${usd(spot.short)} (FIFO)` : ""}. Positions held ≤ 1 year are short-term and taxed as ordinary income.`,
     });
     if (longTerm) {
-      lines.push({ label: "Long-term capital gains", category: "Long-term capital gain/loss", baseLocal: money(longTerm), rate: "0/15/20%", taxLocal: money(ltTax), rule: "IRC §1(h)", explanation: nft.longCount ? `Closing events whose opening fill is more than one year earlier, including ${nft.longCount} NFT sale(s) net ${usd(nft.long)}.` : "Closing events whose opening fill is more than one year earlier." });
+      lines.push({ label: "Long-term capital gains", category: "Long-term capital gain/loss", baseLocal: money(longTerm), rate: "0/15/20%", taxLocal: money(ltTax), rule: "IRC §1(h)", explanation: `Closing events whose opening fill is more than one year earlier${nft.longCount ? `, including ${nft.longCount} NFT sale(s) net ${usd(nft.long)}` : ""}${spot.long ? `; spot tokens held over 1 year net ${usd(spot.long)} (FIFO)` : ""}.` });
     }
     if (rewards) {
       lines.push({ label: "Rewards & incentives", category: "Ordinary income", baseLocal: money(rewards), rate: "Ordinary rates", taxLocal: money(stAndRewardsTax * (rewards / ((st > 0 ? st : 0) + rewards))), rule: "IRC §61 — gross income", explanation: "Valued at fair market value when received (Rev. Rul. 2023-14 analogue)." });
@@ -143,6 +146,8 @@ export const UnitedStates: Jurisdiction = {
       "Wash-sale rules (§1091) are assumed not to apply to these contracts.",
       "State and local income taxes are not included.",
     ];
+    uncertainties.push(...spotUncertainties(spot, "fifo"));
+    if (spot.count) uncertainties.push("Spot crypto uses FIFO; you may instead specifically identify the lots sold if your records support it (Treas. Reg. §1.1012-1(j), from 2025 per wallet), which can change the gain.");
     if (nft.count) uncertainties.push("Long-term gains on NFTs that are collectibles (e.g. an NFT of artwork or a gem; IRS Notice 2023-27 look-through) are taxed at up to 28%, not 0/15/20%. This estimate uses the 0/15/20% rates.", ...nftUncertainties(nft));
     if (input.profile.traderType === "business") {
       uncertainties.push("Trader tax status (TTS) allows deducting expenses on Schedule C, but gains remain capital unless a §475(f) mark-to-market election was made — not modelled.");
@@ -158,7 +163,7 @@ export const UnitedStates: Jurisdiction = {
       ...finalUsd(input, "USD", taxLocal),
       taxLocal,
       taxableLocal: money(Math.max(0, Math.max(0, st) + rewards - lossDeduction) + ltGain),
-      netTradingLocal: money(sum(rows, (r) => r.realized + r.funding - r.fee + r.reward)),
+      netTradingLocal: money(sum(rows, (r) => r.realized + r.funding - r.fee + r.reward) + spot.net),
       lines,
       methodology: [
         "Every closing fill / settlement is a disposition; fees reduce proceeds.",

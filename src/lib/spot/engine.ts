@@ -128,18 +128,54 @@ export function runSpot(account: string, txs: TxFlows[], price: PriceFn): { even
     return { cost, unknownQty, oldest };
   };
 
-  for (const tx of [...txs].sort((a, b) => a.timestamp - b.timestamp || a.hash.localeCompare(b.hash))) {
+  const sorted = [...txs].sort((a, b) => a.timestamp - b.timestamp || a.hash.localeCompare(b.hash));
+  // Tokens that take part in a priced swap at least once; only their free moves are worth recording
+  const traded = new Set<string>();
+  for (const t of sorted) {
+    const c = classify(t);
+    if (c.kind === "swap" && [...c.outs, ...c.ins].every((f) => price(f.key, t.timestamp) !== null)) for (const f of [...c.outs, ...c.ins]) traded.add(f.key);
+  }
+  const move = (tx: TxFlows, f: TokenFlow, dir: "in" | "out") =>
+    events.push({
+      id: `spot-${tx.chain}-${tx.hash}-${f.key}-${dir}`,
+      protocol: "spot-dex",
+      chain: tx.chain,
+      account: me,
+      timestamp: tx.timestamp,
+      category: "spot",
+      type: dir === "in" ? "DEPOSIT" : "WITHDRAWAL",
+      asset: f.symbol,
+      market: { id: f.key, name: f.symbol },
+      quantity: Math.abs(f.amount),
+      realizedPnlUsd: 0,
+      feeUsd: 0,
+      fundingUsd: 0,
+      fiat: { currency: "USD", source: "Token movement, no sale" },
+      source: `On-chain transfer · ${tx.chain}`,
+      txHash: tx.hash,
+      verification: "estimated",
+      confidence: 0.9,
+      notes: dir === "in" ? "Arrived without a purchase in this history (transfer in or airdrop): no known cost" : "Left the wallet without a sale (transfer out): not a disposal here",
+    });
+
+  for (const tx of sorted) {
     const { kind, outs, ins } = classify(tx);
     if (kind === "liquidity") {
       skipped.liquidity++;
       continue;
     }
     if (kind === "in") {
-      for (const f of ins) addLot(f.key, f.amount, null, tx.timestamp);
+      for (const f of ins) {
+        addLot(f.key, f.amount, null, tx.timestamp);
+        if (traded.has(f.key)) move(tx, f, "in");
+      }
       continue;
     }
     if (kind === "out") {
-      for (const f of outs) take(f.key, -f.amount);
+      for (const f of outs) {
+        take(f.key, -f.amount);
+        if (traded.has(f.key)) move(tx, f, "out");
+      }
       continue;
     }
     if (kind !== "swap") continue;
@@ -192,6 +228,7 @@ export function runSpot(account: string, txs: TxFlows[], price: PriceFn): { even
         category: "spot",
         type: "SPOT_SELL",
         asset: f.symbol,
+        market: { id: f.key, name: f.symbol },
         quantity: qty,
         price: round(proceeds / qty, 8),
         entryValueUsd: round(cost, 6),
@@ -220,6 +257,8 @@ export function runSpot(account: string, txs: TxFlows[], price: PriceFn): { even
         category: "spot",
         type: "SPOT_BUY",
         asset: f.symbol,
+        market: { id: f.key, name: f.symbol },
+        entryValueUsd: round(cost, 6),
         quantity: f.amount,
         price: round(cost / f.amount, 8),
         realizedPnlUsd: 0,

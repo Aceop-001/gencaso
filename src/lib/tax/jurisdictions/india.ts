@@ -2,6 +2,7 @@ import {
   COMMON_UNCERTAINTIES, finalUsd, inYearCount, isPerp, localize, marketResults, money, nftResults, nftUncertainties, progressiveTax, sum, utcYear,
   type Bracket,
 } from "../common";
+import { spotSales, spotSummary, spotUncertainties } from "../spot";
 import type { Jurisdiction, TaxInput, TaxLine, TaxResult } from "../types";
 
 /**
@@ -159,6 +160,24 @@ export const India: Jurisdiction = {
       uncertainties.push("NFTs whose transfer also transfers a tangible asset (e.g. a property or physical item) are excluded from VDA by Notification 75/2022; this estimate treats all NFTs as VDA.", ...nftUncertainties(nft));
     }
 
+    // Spot crypto tokens are VDA (s.2(47A)): s.115BBH taxes each transfer's gain at 30% with only the cost of
+    // acquisition deductible; losses on one transfer cannot be set off against another (s.115BBH(2)).
+    const spot = spotSummary(spotSales(input, "INR", "fifo").sales, 365 * 86_400_000);
+    if (spot.count) {
+      const tax = spot.gainsOnly * VDA_RATE;
+      specialTax += tax;
+      lines.push({
+        label: "Spot crypto sales (VDA)",
+        category: "Income from transfer of Virtual Digital Assets",
+        baseLocal: money(spot.gainsOnly),
+        rate: "30%",
+        taxLocal: money(tax),
+        rule: "s.115BBH Income-tax Act (VDA, s.2(47A))",
+        explanation: `Gain on each profitable token sale or swap summed (${spot.count} sales, net ₹${money(spot.net).toLocaleString("en-IN")}), cost by first-in first-out converted at the purchase date. Losing sales cannot be set off (s.115BBH(2)).`,
+      });
+      uncertainties.push(...spotUncertainties(spot, "fifo"), "1% TDS deducted on VDA transfers (s.194S) is a prepayment credited against this tax; it is not shown here.");
+    }
+
     // Prediction markets: s.115BB winnings from betting/gambling — gross winnings, no deductions or set-off.
     const markets = marketResults(rows);
     const winnings = sum(markets, (m) => Math.max(0, m.net));
@@ -225,7 +244,7 @@ export const India: Jurisdiction = {
       ...finalUsd(input, "INR", taxLocal),
       taxLocal,
       taxableLocal: money(taxable),
-      netTradingLocal: money(sum(rows, (r) => r.realized + r.funding - r.fee + r.reward)),
+      netTradingLocal: money(sum(rows, (r) => r.realized + r.funding - r.fee + r.reward) + spot.net),
       lines,
       methodology: [
         "Each event is converted to INR at the ECB USD/INR reference rate on its date (most recent prior business day).",

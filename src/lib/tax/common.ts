@@ -40,6 +40,8 @@ export function localize(input: TaxInput, currency: string): { rows: LocalEvent[
   for (const e of input.events) {
     if (e.timestamp < input.taxYear.start || e.timestamp >= input.taxYear.end) continue;
     if (e.type === "DEPOSIT" || e.type === "WITHDRAWAL" || e.type === "TRANSFER") continue;
+    // Spot trades need their own cost-basis replay (tax/spot.ts); modules opt in explicitly
+    if (e.category === "spot") continue;
     const r = rateOn(input.fx, currency, e.timestamp);
     if (!r) {
       noRate++;
