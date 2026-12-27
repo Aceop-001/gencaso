@@ -19,7 +19,7 @@ type Mode = "wander" | "approach" | "linger" | "flee";
 const WIDTH = 68;
 const HEIGHT = Math.round((WIDTH * 171) / 256);
 const EDGE = 70;
-// Content sits at z-index 10, the caustic water below it: "deep" swims between the two
+// Content sits at z-index 10, the water (Ocean) below it: "deep" swims between the two
 const Z_FRONT = "60";
 const Z_DEEP = "5";
 

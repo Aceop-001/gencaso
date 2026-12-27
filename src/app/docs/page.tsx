@@ -10,7 +10,7 @@ import { SOCIAL } from "@/lib/social";
 import { JURISDICTIONS } from "@/lib/tax";
 
 export const metadata: Metadata = {
-  title: "Docs · Gencaso",
+  title: "Docs, Gencaso",
   description: "How Gencaso works: supported protocols, country tax rules, calculations, downloads, limits and self-hosting.",
 };
 
@@ -22,6 +22,7 @@ const SECTIONS = [
   { id: "quick-start", title: "Quick start" },
   { id: "cefi", title: "CeFi mode (exchanges)" },
   { id: "results", title: "Reading your results" },
+  { id: "stats-news", title: "Who pays & tax news" },
   { id: "protocols", title: "Supported protocols" },
   { id: "roadmap", title: "Roadmap (DefiLlama top 67)" },
   { id: "countries", title: "Countries & tax rules" },
@@ -39,10 +40,8 @@ export default function DocsPage() {
   const planned = PROTOCOLS.filter((p) => p.status === "planned");
 
   return (
-    <Subpage
-      eyebrow="Docs"
-      title="How Gencaso"
-      accent="works."
+    <Subpage current="/docs"
+      title="How Gencaso works"
       intro={<p>Everything about Gencaso: what it reads, how it calculates, what each country&apos;s rules are, and where its limits are. {JURISDICTIONS.length} countries, {live.length} live protocols.</p>}
       sections={SECTIONS}
     >
@@ -58,26 +57,26 @@ export default function DocsPage() {
           <li><strong>No AI in the maths:</strong> profits, losses, fees and tax are computed by ordinary, unit-tested code. Nothing is guessed by a language model.</li>
           <li><strong>Honest about gaps:</strong> missing history, unsettled law and assumptions are shown next to the result, never hidden.</li>
         </ul>
-        <p>Gencaso gives <strong>estimates, not tax advice</strong>. See the <Link href="/legal#disclaimer" className="text-cyan hover:underline">disclaimer</Link>.</p>
+        <p>Gencaso gives <strong>estimates, not tax advice</strong>. See the <Link href="/legal#disclaimer" className="link">disclaimer</Link>.</p>
       </Section>
 
       <Section id="quick-start" title="Quick start">
         <ol>
           <li><strong>Paste a public address</strong> into the search box: an EVM address (<code>0x…</code>), a Solana address or a dYdX address (<code>dydx1…</code>).</li>
           <li><strong>Pick your country</strong> from the list. You can change it later without reloading anything.</li>
-          <li><strong>Click Analyse.</strong> Gencaso checks every supported protocol for that address. Large wallets can take 10–30 seconds the first time.</li>
+          <li><strong>Click See the tax.</strong> Gencaso checks every supported protocol for that address. Large wallets can take 10–30 seconds the first time.</li>
           <li><strong>Choose the tax year</strong>, trader type (individual or business) and any other income you have, since some countries tax at progressive rates.</li>
           <li><strong>Download</strong> the accountant spreadsheet or a shareable tax card.</li>
         </ol>
-        <p>No wallet handy? Click <strong>Try the demo wallet</strong> on the homepage for a clearly labelled synthetic dataset.</p>
+        <p>No wallet handy? Click <strong>Try a demo wallet</strong> on the homepage for a clearly labelled synthetic dataset.</p>
       </Section>
 
       <Section id="cefi" title="CeFi mode (exchanges)">
         <p>Centralised exchanges don&apos;t publish your trades, so in <strong>CeFi mode</strong> you upload an export instead of pasting a wallet. The file is read <strong>in your browser</strong>: your trades never leave your device. Only the dates are sent to the server, to fetch exchange rates.</p>
         <ol>
-          <li>Switch to <strong>CeFi · exchanges</strong> on the homepage and click <strong>Download the CSV template</strong>.</li>
+          <li>Switch to <strong>CeFi exchange files</strong> on the homepage and click <strong>Download the CSV template</strong>.</li>
           <li>Copy rows from your exchange&apos;s futures P&amp;L or transaction-history export into it. Several files and exchanges can be uploaded together.</li>
-          <li>Drop the file in, pick your country and click <strong>Calculate</strong>.</li>
+          <li>Drop the file in, pick your country and click <strong>See the tax</strong>.</li>
         </ol>
         <DocTable
           head={["Column", "What to enter"]}
@@ -96,26 +95,26 @@ export default function DocsPage() {
 
       <Section id="results" title="Reading your results">
         <h3>The headline</h3>
-        <p>The big number is the <strong>estimated final tax</strong> for the selected country and tax year, in USD, with the local-currency amount underneath. The chips beside it show how long the recalculation took, the tax module version, and any <strong>provisional</strong> warning when a country&apos;s rules are unsettled.</p>
-        <h3>Key figures</h3>
+        <p>The big number is the <strong>estimated final tax</strong> for the selected country and tax year, in USD, with the local-currency amount underneath. Next to it is any <strong>provisional</strong> warning when a country&apos;s rules are unsettled.</p>
+        <h3>From trades to tax</h3>
         <DocTable
           head={["Figure", "What it means"]}
           rows={[
-            ["Realized profit / losses", "Sum of profitable and losing closed trades in the tax year, before fees and funding."],
-            ["Net realized P&L", "Realized profit minus realized losses."],
-            ["Funding (net)", "Perp funding received minus funding paid."],
+            ["Profitable and losing trades", "Sums of the winning and losing closed trades in the tax year, before fees and funding."],
+            ["Funding", "Perp funding received minus funding paid."],
             ["Trading fees", "Fees paid (maker rebates reduce this)."],
-            ["Prediction markets", "Net result of resolved and sold prediction-market positions, with markets won and lost."],
-            ["NFT sales", "Gain on NFTs sold, and how many sales had no known purchase price."],
-            ["Taxable amount", "The amount the country's rules actually tax, which can differ a lot from your profit."],
+            ["Prediction markets", "Shown under the net trading result: net result of resolved and sold prediction-market positions, with markets won and lost."],
+            ["NFT sales", "Shown under the net trading result: gain on NFTs sold, and how many sales had no known purchase price."],
+            ["Net trading result", "Profits minus losses, plus funding and rewards, minus fees."],
+            ["Amount the country taxes", "The amount the country's rules actually tax, which can differ a lot from your profit."],
             ["Estimated tax", "Tax under the selected country's rules, in USD and local currency."],
-            ["Effective rate", "Estimated tax ÷ net trading result."],
+            ["Percentage under the tax", "Estimated tax divided by net trading result."],
           ]}
         />
-        <h3>How this tax was calculated</h3>
+        <h3>How your country taxes it</h3>
         <p>Each tax line names what was taxed, the category (head of income), the base, the rate, the legal rule and a plain explanation. Below it are the <strong>methodology</strong>, <strong>assumptions</strong>, <strong>what remains uncertain</strong>, <strong>reporting requirements</strong> and <strong>legal references</strong> with links to official sources.</p>
         <h3>Data sources and quality labels</h3>
-        <p>The Data sources panel shows each protocol&apos;s status (ok, empty, error), how many events and requests it used, and any data warnings. Every event carries a quality label:</p>
+        <p>&quot;Where the data came from&quot; shows each protocol&apos;s status (read, nothing there, failed), how many events and requests it used, and any data warnings. Every event carries a quality label:</p>
         <DocTable
           head={["Label", "Meaning"]}
           rows={[
@@ -123,26 +122,31 @@ export default function DocsPage() {
             [<strong key="e">estimated</strong>, "Derived by Gencaso from partial data."],
             [<strong key="m">missing</strong>, "Needed data is absent (for example an NFT sale with no purchase)."],
             [<strong key="u">unsupported</strong>, "Recognised but not modelled, so not included."],
-            [<strong key="k">mock</strong>, "Synthetic demo data, never real."],
+            [<strong key="k">made up</strong>, "Synthetic demo data, never real."],
           ]}
         />
       </Section>
 
+      <Section id="stats-news" title="Who pays & tax news">
+        <p><Link href="/stats" className="link">Who pays</Link> shows how much crypto tax governments collect and how many people report it. Every figure has been published by a tax office, parliament or official audit, and links to where we read it. Countries that publish nothing say so. We update these by hand.</p>
+        <p><Link href="/news" className="link">Tax news</Link> lists headlines from publishers&apos; own RSS feeds, the US Federal Register and GOV.UK. The page checks again every five minutes while it is open. Headlines are not reviewed by us and don&apos;t change any calculation: tax rules in Gencaso change only when we update them.</p>
+      </Section>
+
       <Section id="protocols" title="Supported protocols">
         <p>Live integrations were tested against real wallets on the date shown. Gencaso only labels a protocol live after its numbers have been checked against the protocol&apos;s own totals or on-chain data.</p>
-        <div className="space-y-3">
+        <div className="!mt-6">
           {live.map((p) => (
-            <div key={p.id} className="rounded-2xl border border-line bg-surface-2/40 p-4">
+            <div key={p.id} className="border-t border-line py-5">
               <div className="flex flex-wrap items-center gap-2">
                 <ProtocolLogo protocol={p.id} size={20} />
-                <span className="text-[15px] font-medium text-ink">{p.name}</span>
-                <span className="rounded-full border border-line px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-ink-3">{p.category === "perp" ? "Perp DEX" : p.category === "prediction" ? "Prediction market" : "NFT"}</span>
-                {p.verifiedOn && <span className="text-[11px] text-good">verified {p.verifiedOn}</span>}
+                <span className="text-[18px] font-semibold text-ink">{p.name}</span>
+                <span className="text-[14px] text-ink-3">{p.category === "perp" ? "Perp DEX" : p.category === "prediction" ? "Prediction market" : "NFT"}</span>
+                {p.verifiedOn && <span className="text-[14px] font-semibold text-good">checked {p.verifiedOn}</span>}
               </div>
-              <p className="mt-2 text-[13px] text-ink-3">Chains: {p.chains.join(", ")}. Address: {p.accountId}.</p>
-              <p className="mt-1 text-[13px] text-ink-3">History: {p.history}</p>
+              <p className="mt-2 max-w-[72ch] text-[15px] text-ink-2">Chains: {p.chains.join(", ")}. Address: {p.accountId}.</p>
+              <p className="mt-1 max-w-[72ch] text-[15px] text-ink-2">History: {p.history}</p>
               {p.limitations.length > 0 && (
-                <ul className="mt-2 text-[13px] text-ink-3">
+                <ul className="mt-2 max-w-[72ch] text-[15px] text-ink-2">
                   {p.limitations.map((l) => <li key={l}>{l}</li>)}
                 </ul>
               )}
@@ -155,26 +159,26 @@ export default function DocsPage() {
       <Section id="roadmap" title="Roadmap (DefiLlama top 67)">
         <p>Where Gencaso is heading: the top {roadmapMeta.perCategory} protocols in each category on DefiLlama, ranked by total value locked (snapshot {roadmapMeta.fetchedOn}). <strong className="text-good">Live</strong> means supported and verified in Gencaso today; everything else is planned. Each one is added only after its numbers are checked against real accounts.</p>
         <RoadmapLists />
-        <p className="text-xs text-ink-3">Source: {roadmapMeta.source}. Spot DEXs, lending, staking and yield also need Gencaso&apos;s upcoming spot cost-basis engine.</p>
+        <p className="text-[14px] text-ink-3">Source: {roadmapMeta.source}. Spot DEXs, lending, staking and yield also need Gencaso&apos;s upcoming spot cost-basis engine.</p>
       </Section>
 
       <Section id="countries" title="Countries & tax rules">
         <p>Each country is an independent, versioned module with its own tax-year calendar, rates for each supported year, legal references and caveats. The table summarises how each treats the three activity types for an individual investor. Many countries tax business traders differently; pick &quot;Business / trader&quot; on the results page to see that.</p>
         <DocTable
-          head={["Country", "Perps", "Prediction markets", "NFTs", "Basis", "Module · years"]}
+          head={["Country", "Perps", "Prediction markets", "NFTs", "Basis", "Module and years"]}
           rows={JURISDICTIONS.map((j) => {
             const d = COUNTRY_DOCS[j.code];
             return [
               <span key="c" className="flex items-center gap-2 whitespace-nowrap text-ink">
                 <Flag code={j.code} size={18} />
                 {j.name}
-                {PROVISIONAL.has(j.code) && <span className="rounded-full border border-warn/40 px-1.5 text-[10px] text-warn" title="Rules new, pending or unclear">prov.</span>}
+                {PROVISIONAL.has(j.code) && <span className="text-[13px] font-semibold text-warn" title="Rules new, pending or unclear">provisional</span>}
               </span>,
               d.perps,
               d.prediction,
               d.nfts,
               <span key="b" className="text-ink-3">{d.basis}</span>,
-              <span key="m" className="block min-w-[96px] font-mono text-[12px] leading-relaxed text-ink-3">
+              <span key="m" className="block min-w-[96px] text-[13px] leading-relaxed text-ink-3">
                 <span className="text-ink-2">{j.moduleVersion}</span>
                 <br />
                 {j.currency}
@@ -183,8 +187,8 @@ export default function DocsPage() {
             ];
           })}
         />
-        <p><span className="text-warn">prov.</span> = provisional: the country&apos;s crypto rules are new, pending or unclear, so the result relies on an assumption explained on the results page.</p>
-        <p>Tax years outside the supported list are shown but flagged &quot;No verified rules&quot;. Rules are checked against official sources; each change is recorded in the <a href={`${SOCIAL.github.url}/blob/main/docs/ROADMAP.md`} target="_blank" rel="noopener noreferrer" className="text-cyan hover:underline">verification log</a>.</p>
+        <p><span className="font-semibold text-warn">Provisional</span> means the country&apos;s crypto rules are new, pending or unclear, so the result relies on an assumption explained on the results page.</p>
+        <p>Tax years outside the supported list are shown but flagged &quot;No verified rules&quot;. Rules are checked against official sources; each change is recorded in the <a href={`${SOCIAL.github.url}/blob/main/docs/ROADMAP.md`} target="_blank" rel="noopener noreferrer" className="link">verification log</a>.</p>
       </Section>
 
       <Section id="calculations" title="How the numbers work">
@@ -219,7 +223,7 @@ export default function DocsPage() {
           <li><strong>By asset / market:</strong> results grouped per coin or market.</li>
         </ul>
         <h3>Tax card (.png)</h3>
-        <p>The <strong>Download tax card</strong> button on the results page saves a 2400×1350 image of the estimate, ready to share. It shows the country, amount, tax year, net trading result, taxable amount, effective rate and short wallet address, and always says &quot;Estimate · not tax advice&quot;. Demo-wallet cards are marked &quot;mock data&quot;.</p>
+        <p>The <strong>Download tax card</strong> button on the results page saves a 2400×1350 image of the estimate, ready to share. It shows the country, amount, tax year, net trading result, taxable amount, effective rate and short wallet address, and always says &quot;Estimate, not tax advice&quot;. Demo-wallet cards are marked &quot;made-up trades&quot;.</p>
         <p>Both files are created in your browser. Nothing is uploaded.</p>
       </Section>
 
@@ -241,12 +245,12 @@ export default function DocsPage() {
           <li>Fetched wallet data is kept in server memory for up to 10 minutes of freshness and reused, then refreshed on the next analysis. Nothing is stored in a database.</li>
           <li>No accounts, no tracking or advertising cookies. Tax maths, the spreadsheet and the tax card all run in your browser.</li>
         </ul>
-        <p>Full details are in the <Link href="/legal#privacy" className="text-cyan hover:underline">privacy policy</Link>.</p>
+        <p>Full details are in the <Link href="/legal#privacy" className="link">privacy policy</Link>.</p>
       </Section>
 
       <Section id="self-hosting" title="Self-hosting & API">
-        <p>Gencaso is open source under the MIT license: <a href={SOCIAL.github.url} target="_blank" rel="noopener noreferrer" className="text-cyan hover:underline">{SOCIAL.github.handle}</a>. It runs on Node.js 20+ with Next.js 15, React 19 and TypeScript.</p>
-        <pre className="overflow-x-auto rounded-2xl border border-line bg-[#050a1a] p-4 font-mono text-[12.5px] leading-relaxed text-ink">{`git clone ${SOCIAL.github.url}.git
+        <p>Gencaso is open source under the MIT license: <a href={SOCIAL.github.url} target="_blank" rel="noopener noreferrer" className="link">{SOCIAL.github.handle}</a>. It runs on Node.js 20+ with Next.js 15, React 19 and TypeScript.</p>
+        <pre className="overflow-x-auto rounded-2xl border border-line bg-[#0a1148] p-5 font-mono text-[14px] leading-relaxed text-white">{`git clone ${SOCIAL.github.url}.git
 cd gencaso
 npm install
 npm run dev     # http://localhost:3000
@@ -264,6 +268,7 @@ npm test        # financial and tax unit tests`}</pre>
           head={["Endpoint", "What it does"]}
           rows={[
             [<code key="a">POST /api/analyze</code>, <span key="b">Body <code>{`{"address": "0x…", "refresh": false}`}</code>. Returns the wallet&apos;s normalised events, open positions, exchange rates, per-source reports and data warnings. Limited to 6 analyses per minute per IP. Repeat requests within 10 minutes reuse the cached data.</span>],
+            [<code key="n">GET /api/news</code>, "Crypto tax headlines: title, link, source, date and countries mentioned. Read from the feeds at most every five minutes."],
             [<code key="c">GET /api/usage</code>, "Requests, bytes and errors per data provider since the server started."],
           ]}
         />
@@ -271,7 +276,7 @@ npm test        # financial and tax unit tests`}</pre>
 
       <Section id="contributing" title="Contributing">
         <ul>
-          <li><strong>Found a wrong tax rule?</strong> Open an issue on <a href={`${SOCIAL.github.url}/issues`} target="_blank" rel="noopener noreferrer" className="text-cyan hover:underline">GitHub</a> with a link to the official source. Corrections with sources are the most valuable contribution.</li>
+          <li><strong>Found a wrong tax rule?</strong> Open an issue on <a href={`${SOCIAL.github.url}/issues`} target="_blank" rel="noopener noreferrer" className="link">GitHub</a> with a link to the official source. Corrections with sources are the most valuable contribution.</li>
           <li><strong>Add a country:</strong> create a module in <code>src/lib/tax/jurisdictions/</code> that implements the <code>Jurisdiction</code> interface (tax-year calendar, supported years, <code>calculate</code>), register it in <code>src/lib/tax/index.ts</code>, and add tests.</li>
           <li><strong>Add a protocol:</strong> write a <code>DataProvider</code> in <code>src/lib/providers/</code> that converts the protocol&apos;s data into standard events, register it, and verify its totals against real wallets before marking it live.</li>
           <li>Run <code>npm test</code> and <code>npm run typecheck</code> before opening a pull request.</li>
@@ -284,13 +289,13 @@ npm test        # financial and tax unit tests`}</pre>
         <h3>Why does changing country not rescan my wallet?</h3>
         <p>The wallet&apos;s data doesn&apos;t depend on the country, so it&apos;s fetched once. Only the tax rules change, and they run in your browser.</p>
         <h3>Why is my tax higher than my profit would suggest?</h3>
-        <p>Some countries tax each profitable trade without letting losses offset it (India, for example), or tax turnover instead of profit (Indonesia, Vietnam). The &quot;How this tax was calculated&quot; panel explains the rule.</p>
+        <p>Some countries tax each profitable trade without letting losses offset it (India, for example), or tax turnover instead of profit (Indonesia, Vietnam). The &quot;How your country taxes it&quot; panel explains the rule.</p>
         <h3>Why is a number missing or marked provisional?</h3>
         <p>Either the source data is incomplete (see the data warnings) or the country&apos;s rules are unsettled. Gencaso shows the gap instead of guessing.</p>
         <h3>Is it safe to paste my address?</h3>
         <p>Yes. A public address can&apos;t move funds. Never paste a private key or seed phrase anywhere; Gencaso refuses them.</p>
         <h3>Who builds Gencaso?</h3>
-        <p>Gencaso is built in the open by <a href={SOCIAL.x.url} target="_blank" rel="noopener noreferrer" className="text-cyan hover:underline">{SOCIAL.x.handle}</a>. Follow along on X or GitHub.</p>
+        <p>Gencaso is built in the open by <a href={SOCIAL.x.url} target="_blank" rel="noopener noreferrer" className="link">{SOCIAL.x.handle}</a>. Follow along on X or GitHub.</p>
       </Section>
     </Subpage>
   );

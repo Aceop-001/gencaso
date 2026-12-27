@@ -3,7 +3,7 @@ import { Section, Subpage } from "@/components/Subpage";
 import { SOCIAL } from "@/lib/social";
 
 export const metadata: Metadata = {
-  title: "Legal · Gencaso",
+  title: "Legal, Gencaso",
   description: "Disclaimer, privacy and terms of use for Gencaso.",
 };
 
@@ -19,7 +19,7 @@ const SECTIONS = [
 
 export default function LegalPage() {
   return (
-    <Subpage eyebrow="Legal" title="The" accent="fine print." intro={<p>Plain-language terms for using Gencaso. Last updated {UPDATED}.</p>} sections={SECTIONS}>
+    <Subpage title="The fine print" intro={<p>Plain-language terms for using Gencaso. Last updated {UPDATED}.</p>} sections={SECTIONS}>
             <Section id="disclaimer" title="Disclaimer">
               <p><strong>Gencaso gives estimates, not advice.</strong> Nothing on this site is tax, legal, accounting or financial advice, and using it does not create any professional relationship.</p>
               <ul>
@@ -57,6 +57,7 @@ export default function LegalPage() {
             <Section id="third-parties" title="Third-party data & trademarks">
               <ul>
                 <li>Wallet data comes from public APIs of Hyperliquid, Polymarket, Bulk Trade, HertzFlow, GMX, Jupiter, dYdX and OpenSea, and from data partners where enabled. Prices come from Coinbase and Hyperliquid, and exchange rates from the European Central Bank (via Frankfurter) and a public currency-rate dataset.</li>
+                <li>News headlines belong to the publishers named beside them. We show the title and link to the original, and don&apos;t check or endorse the articles. Statistics on the &quot;Who pays&quot; page come from the governments and publications linked there.</li>
                 <li>We don&apos;t control these services. Their data can be delayed, limited or wrong, and their own terms apply.</li>
                 <li>Names and logos of protocols and countries are used only to show what Gencaso supports. They belong to their owners, and their use doesn&apos;t imply endorsement or partnership.</li>
               </ul>
@@ -66,8 +67,8 @@ export default function LegalPage() {
               <p>We may update this page as Gencaso grows. The date at the top shows the latest version, and continued use means you accept it.</p>
               <p>
                 Questions or corrections? Reach the builder on X at{" "}
-                <a href={SOCIAL.x.url} target="_blank" rel="noopener noreferrer" className="text-cyan hover:underline">{SOCIAL.x.handle}</a> or open an issue on GitHub at{" "}
-                <a href={SOCIAL.github.url} target="_blank" rel="noopener noreferrer" className="text-cyan hover:underline">{SOCIAL.github.handle}</a>.
+                <a href={SOCIAL.x.url} target="_blank" rel="noopener noreferrer" className="link">{SOCIAL.x.handle}</a> or open an issue on GitHub at{" "}
+                <a href={SOCIAL.github.url} target="_blank" rel="noopener noreferrer" className="link">{SOCIAL.github.handle}</a>.
               </p>
             </Section>
     </Subpage>

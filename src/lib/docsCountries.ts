@@ -30,10 +30,10 @@ export const COUNTRY_DOCS: Record<CountryCode, CountryDoc> = {
   RU: { perps: "Digital-currency base: 13% to ₽2.4m, 15% above", prediction: "Same as perps", nfts: "Main NDFL scale 13–22%", basis: "Tax Code art. 214.11, 224; Federal Law 418-FZ" },
   SG: { perps: "Not taxable (no capital gains tax)", prediction: "Not taxable (windfall)", nfts: "Not taxable", basis: "IRAS e-Tax Guide on digital tokens" },
   ZA: { perps: "CGT: 40% inclusion at marginal rates (max 18% effective)", prediction: "Same as perps", nfts: "Same as perps", basis: "Eighth Schedule paras 5 and 10" },
-  KR: { perps: "0% until the tax starts on 1 Jan 2027 (22% above ₩2.5m)", prediction: "Same as perps", nfts: "Not virtual assets: not taxed", basis: "Income Tax Act amendment (Dec 2024); FSC NFT guidelines" },
+  KR: { perps: "0% until the tax starts on 1 Jan 2029 (22% above ₩2.5m)", prediction: "Same as perps", nfts: "Not virtual assets: not taxed", basis: "Income Tax Act amendment (Dec 2026); FSC NFT guidelines" },
   LK: { perps: "CGT 10%, 15% for individuals from 3 June 2026", prediction: "Same as perps", nfts: "Same as perps", basis: "Inland Revenue Act s.37; Amendment Act No. 11 of 2026" },
   TR: { perps: "No crypto tax in force", prediction: "Same", nfts: "Same", basis: "Income Tax Law No. 193 has no crypto provision" },
   AE: { perps: "No personal income tax", prediction: "Same", nfts: "Same", basis: "Personal investment income outside Corporate Tax" },
-  UA: { perps: "18% personal income tax + 5% military levy", prediction: "Same as perps", nfts: "Same as perps", basis: "Tax Code art. 164, 167; bill 10225-d pending" },
+  UA: { perps: "18% personal income tax + 5% military levy", prediction: "Same as perps", nfts: "Same as perps", basis: "Tax Code art. 164, 167; Law 5085-IX from 1 Jul 2027" },
   VN: { perps: "0.1% of each transfer's value (licensed platforms)", prediction: "Same", nfts: "Same", basis: "Circular 32/2026/TT-BTC; PIT Law 109/2025" },
 };

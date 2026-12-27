@@ -1,19 +1,14 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { setOcean } from "./ocean/state";
 
-const STAGES = [
-  "Validating address",
-  "Querying supported protocols",
-  "Retrieving trading history",
-  "Normalising events",
-  "Fetching historical FX rates",
-];
+const STAGES = ["Checking the address", "Asking each protocol", "Reading the trades"];
+const SLOW_AFTER_MS = 20_000;
 
 /**
- * Wallet scanning state. Stages advance on a timer only up to the last one;
- * the sequence completes when the real response arrives — no fake results are shown.
+ * Shown while a wallet is read. The first two steps pass quickly; the last one stays until the real
+ * response arrives, so the screen never claims to be further along than it is.
  */
 export function ScanSequence({ address, error, onRetry }: { address: string; error: string | null; onRetry: () => void }) {
   const [stage, setStage] = useState(0);
@@ -21,45 +16,42 @@ export function ScanSequence({ address, error, onRetry }: { address: string; err
     const t = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 650);
     return () => clearInterval(t);
   }, []);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(t);
+  }, []);
+  // Trades rush up the jellyfish's tentacles while the real ones are being read
+  useEffect(() => {
+    setOcean({ rush: error ? 0 : 1 });
+    return () => setOcean({ rush: 0 });
+  }, [error]);
+
+  if (error)
+    return (
+      <div className="sheet w-full max-w-xl rounded-[20px] p-6 sm:p-8" role="alert">
+        <h1 className="semi text-2xl text-ink">This wallet couldn&apos;t be read</h1>
+        <p className="mt-3 break-words text-[15px] leading-relaxed text-ink-2">{error}</p>
+        <button onClick={onRetry} className="btn btn-main mt-6">Back to the form</button>
+      </div>
+    );
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -12, scale: 0.98 }}
-      transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
-      className="glass relative mx-auto w-full max-w-xl overflow-hidden rounded-[28px] p-7"
-      role="status"
-      aria-live="polite"
-    >
-      {!error && <div className="scan-line absolute inset-x-0 top-0 h-px" />}
-      <div className="text-[11px] uppercase tracking-[0.24em] text-ink-3">{error ? "Analysis stopped" : "Scanning wallet"}</div>
-      <div className="mt-2 truncate font-mono text-sm text-ink-2">{address === "demo" ? "demo · mock dataset" : address}</div>
-      <div className="hairline my-5" />
-      <ol className="space-y-3">
-        {STAGES.map((s, i) => {
-          const done = i < stage && !error;
-          const active = i === stage && !error;
-          return (
-            <li key={s} className={`flex items-center gap-3 text-sm transition ${i <= stage ? "text-ink" : "text-ink-3"}`}>
-              <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${done ? "border-good/50 bg-good/15 text-good" : active ? "border-cyan/60 text-cyan" : "border-line text-ink-3"}`}>
-                {done ? (
-                  <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" stroke="currentColor" strokeWidth="1.6" fill="none" /></svg>
-                ) : active ? (
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan" />
-                ) : null}
-              </span>
-              {s}
-            </li>
-          );
-        })}
+    <div role="status" aria-live="polite" className="w-full max-w-xl">
+      <p className="break-all text-[15px] text-ink-2">{address === "demo" ? "Demo wallet with made-up trades" : address}</p>
+      <ol className="mt-6 space-y-3">
+        {STAGES.map((s, i) => (
+          <li
+            key={s}
+            aria-current={i === stage ? "step" : undefined}
+            className="origin-left text-[clamp(26px,3.6vw,52px)] leading-[1.1] transition-all duration-500"
+            style={{ fontStretch: i === stage ? "122%" : "88%", fontWeight: i === stage ? 750 : 450, opacity: i === stage ? 1 : i < stage ? 0.72 : 0.42 }}
+          >
+            {s}
+          </li>
+        ))}
       </ol>
-      {error && (
-        <div className="mt-6 rounded-2xl border border-bad/30 bg-bad/10 p-4 text-sm text-ink" role="alert">
-          {error}
-          <button onClick={onRetry} className="ml-3 underline decoration-bad/50 underline-offset-4 hover:text-white">Back</button>
-        </div>
-      )}
-    </motion.div>
+      <p className="mt-8 text-[15px] text-ink-2">{slow ? "Still reading. Wallets with thousands of trades can take a few minutes." : "Most wallets take a few seconds."}</p>
+    </div>
   );
 }

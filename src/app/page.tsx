@@ -1,17 +1,22 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { MotionConfig } from "framer-motion";
+import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { CausticBackground } from "@/components/CausticBackground";
+import { Atlas } from "@/components/Atlas";
 import { CefiPanel } from "@/components/CefiPanel";
 import { LivingLogo } from "@/components/LivingLogo";
-import { ProtocolLogo } from "@/components/ProtocolLogo";
-import { Results } from "@/components/Results";
+import { ModeSwitch, type Mode } from "@/components/ModeSwitch";
 import { MoreMenu } from "@/components/MoreMenu";
+import { setOcean } from "@/components/ocean/state";
+import { NavLinks } from "@/components/NavLinks";
+import { NewsTeaser } from "@/components/NewsFeed";
+import { ProtocolLogo } from "@/components/ProtocolLogo";
 import { roadmapPlannedCount } from "@/components/RoadmapLists";
-import Link from "next/link";
 import { ScanSequence } from "@/components/ScanSequence";
 import { SiteFooter } from "@/components/Socials";
+import { TaxBloom } from "@/components/TaxBloom";
 import { WalletBar } from "@/components/WalletBar";
 import { buildCefiDataset, type CefiUpload } from "@/lib/cefi/dataset";
 import { analyseWallet, fetchRates, withRates } from "@/lib/client/direct";
@@ -19,10 +24,15 @@ import { combineDatasets, walletsOf } from "@/lib/engine/combine";
 import type { WalletDataset } from "@/lib/engine/schema";
 import { shortAddr } from "@/lib/format";
 import { PROTOCOLS } from "@/lib/registry";
-import type { CountryCode } from "@/lib/tax";
+import { JURISDICTIONS, type CountryCode } from "@/lib/tax";
+
+// The results screen brings the chart library with it: fetched when a scan starts, not on first visit
+const loadResults = () => import("@/components/Results").then((m) => m.Results);
+const Results = dynamic(loadResults);
 
 type Phase = "idle" | "scanning" | "results";
-type Mode = "defi" | "cefi";
+
+const CATEGORY = { perp: "Perp DEX", prediction: "Prediction market", nft: "NFTs" } as const;
 
 export default function Home() {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -39,22 +49,34 @@ export default function Home() {
   const [address, setAddress] = useState("");
   const [dataset, setDataset] = useState<WalletDataset | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>("defi");
 
-  const analyse = useCallback(async (addrs: string[], refresh = false) => {
-    setAddress(addrs.length > 1 ? `${addrs.length} wallets · ${addrs.map(shortAddr).join(", ")}` : addrs[0]);
+  useEffect(() => setOcean({ country }), [country, phase]);
+
+  const begin = (label: string) => {
+    void loadResults();
+    setAddress(label);
     setError(null);
     setPhase("scanning");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const show = (ds: WalletDataset) => {
+    setDataset(ds);
+    setPhase("results");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  const analyse = useCallback(async (addrs: string[], refresh = false) => {
+    begin(addrs.length > 1 ? `${addrs.length} wallets: ${addrs.map(shortAddr).join(", ")}` : addrs[0]);
     try {
       // Each wallet is analysed (and cached) on its own, then combined into one report
       const settled = await Promise.allSettled(addrs.map((a) => analyseWallet(a, refresh)));
       const ok = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
       const failed = settled.flatMap((r, i) => (r.status === "rejected" ? [`${shortAddr(addrs[i])} could not be analysed: ${(r.reason as Error).message}`] : []));
-      if (!ok.length) throw new Error(failed.join(" · "));
+      if (!ok.length) throw new Error(failed.join(" "));
       const merged = combineDatasets(ok.map((r) => r.dataset));
       const combined = ok.some((r) => r.needsFx) ? await withRates(merged) : merged;
-      setDataset(failed.length ? { ...combined, dataWarnings: [...failed, ...combined.dataWarnings] } : combined);
-      setPhase("results");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      show(failed.length ? { ...combined, dataWarnings: [...failed, ...combined.dataWarnings] } : combined);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -62,136 +84,124 @@ export default function Home() {
 
   // CeFi mode: files were read in the browser; only their dates go to the server, for exchange rates
   const analyseCefi = useCallback(async (uploads: CefiUpload[]) => {
-    setAddress(`Exchange CSV · ${uploads.map((u) => u.fileName).join(", ")}`);
-    setError(null);
-    setPhase("scanning");
+    begin(uploads.map((u) => u.fileName).join(", "));
     try {
-      setDataset(buildCefiDataset(uploads, await fetchRates(uploads.flatMap((u) => u.events.map((e) => e.timestamp)))));
-      setPhase("results");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      show(buildCefiDataset(uploads, await fetchRates(uploads.flatMap((u) => u.events.map((e) => e.timestamp)))));
     } catch (e) {
       setError((e as Error).message);
     }
   }, []);
 
-  const [mode, setMode] = useState<Mode>("defi");
-
   const reset = () => {
     setPhase("idle");
     setDataset(null);
     setError(null);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const live = PROTOCOLS.filter((p) => p.status !== "planned");
+  const pickFromAtlas = (c: CountryCode) => {
+    setCountry(c);
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
 
   return (
-    <main className="relative min-h-dvh overflow-x-hidden">
-      <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          {/* Touch the jellyfish and it dodges, then comes back; it never navigates */}
-          <LivingLogo />
-          <button onClick={reset} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60" aria-label="GENCASO home">
-            {/* Wordmark: one word in the headline's serif italic, plain white */}
-            <span className="block pr-[0.08em] font-serif text-[26px] italic leading-none tracking-[-0.01em] text-white">Gencaso</span>
-          </button>
-        </div>
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-ink-3">
-          <span className="hidden rounded-full border border-line px-3 py-1 sm:inline">Read-only</span>
-          <span className="whitespace-nowrap rounded-full border border-line px-3 py-1">Estimates<span className="hidden sm:inline"> · not tax advice</span></span>
-          <MoreMenu />
-        </div>
-      </header>
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-dvh overflow-x-clip">
+        <header className="relative z-40 mx-auto flex max-w-[1320px] items-center justify-between px-4 py-4 sm:px-8">
+          <div className="flex items-center gap-2.5">
+            {/* Touch the jellyfish and it dodges, then comes back; it never navigates */}
+            <LivingLogo />
+            <button onClick={reset} className="wide rounded-lg py-2 text-[23px] leading-none text-white" aria-label="Gencaso home">Gencaso</button>
+          </div>
+          <div className="flex items-center gap-1 text-[15px] font-medium">
+            <NavLinks />
+            <MoreMenu />
+          </div>
+        </header>
 
-      <AnimatePresence mode="wait">
-        {phase !== "results" ? (
-          <motion.section key="hero" exit={{ opacity: 0, transition: { duration: 0.35 } }} className="relative -mt-[76px] flex min-h-dvh flex-col items-center justify-center px-4 pb-16 pt-28 sm:px-6">
-            <CausticBackground />
-            <div className="relative z-10 mx-auto w-full max-w-4xl text-center">
-              <AnimatePresence mode="wait">
-                {phase === "idle" ? (
-                  <motion.div key="input" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16, scale: 0.98 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
-                    <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-bg/40 whitespace-nowrap px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] text-ink-2 backdrop-blur sm:px-4 sm:text-[11px] sm:tracking-[0.24em]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_10px_var(--cyan)]" />
-                      {mode === "defi" ? "Perpetual DEXs + Prediction Markets + NFTs" : "Centralised exchanges · futures P&L"}
-                    </div>
-                    <h1 className="text-[clamp(40px,7.4vw,88px)] font-semibold leading-[0.95] tracking-[-0.04em] text-ink">
-                      Get your crypto tax
-                      <br />
-                      <span className="font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-transparent bg-clip-text bg-[linear-gradient(100deg,#9ec3ff_0%,#38e1ff_45%,#b9a6ff_100%)]">ready with Gencaso.</span>
-                    </h1>
-                    <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-ink-2">
-                      {mode === "defi"
-                        ? "Paste public wallets, pick a country, and get an auditable tax estimate in USD — then switch countries instantly without rescanning."
-                        : "Upload your exchange export, pick a country, and get a tax estimate in USD — your trades never leave your device."}
-                    </p>
-                    <ModeSwitch mode={mode} onMode={setMode} />
-                    <div className="relative z-20 mx-auto mt-6 max-w-4xl">
-                      {mode === "defi" ? (
-                        <WalletBar country={country} onCountry={setCountry} onSubmit={(a) => analyse(a)} busy={false} />
-                      ) : (
-                        <CefiPanel country={country} onCountry={setCountry} onSubmit={(u) => analyseCefi(u)} />
-                      )}
-                    </div>
-                    {mode === "defi" && (
-                    <div className="mt-10 flex flex-wrap items-center justify-center gap-2 text-xs">
-                      {live.map((p) => (
-                        <span key={p.id} className="flex items-center gap-1.5 rounded-full border border-line bg-bg/40 px-3 py-1 text-ink-2 backdrop-blur">
-                          <span className={`h-1.5 w-1.5 rounded-full ${p.status === "live" ? "bg-good" : "bg-warn"}`} />
-                          <ProtocolLogo protocol={p.id} size={14} />
-                          {p.name}
-                          <span className="text-ink-3">{p.status === "live" ? "live" : "beta · unverified"}</span>
-                        </span>
-                      ))}
-                      <Link href="/docs#roadmap" className="rounded-full border border-line bg-bg/40 px-3 py-1 text-ink-3 backdrop-blur transition hover:border-line-strong hover:text-white" title="DefiLlama's top 67 per category: the Gencaso roadmap">
-                        +{roadmapPlannedCount} on the roadmap
-                      </Link>
-                    </div>
-                    )}
-                  </motion.div>
-                ) : (
-                  <ScanSequence key="scan" address={address} error={error} onRetry={reset} />
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.section>
+        {phase === "results" && dataset ? (
+          <Results dataset={dataset} country={country} onCountry={setCountry} onReset={reset} onRefresh={() => analyse(walletsOf(dataset), true)} />
         ) : (
-          dataset && (
-            <motion.section key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto max-w-6xl px-4 pt-2 sm:px-6">
-              {/* Ambient, non-interactive caustics: keeps moving, ignores clicks */}
-              <CausticBackground variant="ambient" />
-              <div className="relative z-10">
-              <Results dataset={dataset} country={country} onCountry={setCountry} onReset={reset} onRefresh={() => analyse(walletsOf(dataset), true)} />
-              </div>
-            </motion.section>
-          )
+          <section className="relative z-20 mx-auto grid max-w-[1320px] items-center px-4 pb-16 sm:px-8 lg:min-h-[calc(100dvh-76px)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,.88fr)] lg:gap-10">
+            {/* Berth for the jellyfish: beside the form, or above it on a phone */}
+            <div aria-hidden className="pointer-events-none flex justify-center pb-[54px] pt-4 lg:order-2 lg:pb-[22vh] lg:pt-0">
+              <div data-medusa="pin" className="aspect-square w-[min(43vw,200px)] lg:w-[min(32vw,54vh)]" />
+            </div>
+            <div className="min-w-0 lg:order-1">
+              {phase === "scanning" ? (
+                <ScanSequence address={address} error={error} onRetry={reset} />
+              ) : (
+                <>
+                  <h1 key={mode} className="wide text-[clamp(35px,5.15vw,88px)] leading-[0.98] text-white">
+                    <span className="unfurl block whitespace-nowrap">{mode === "defi" ? "Paste a wallet." : "Drop in a file."}</span>
+                    <span className="unfurl unfurl-2 block whitespace-nowrap">See the tax.</span>
+                  </h1>
+                  <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink-2 sm:text-[18px]">
+                    {mode === "defi"
+                      ? `Gencaso reads your perp, prediction market and NFT trades and estimates the tax under the rules of ${JURISDICTIONS.length} countries.`
+                      : `Gencaso reads your exchange export on your own device and estimates the tax under the rules of ${JURISDICTIONS.length} countries.`}
+                  </p>
+                  <div className="mt-8 max-w-[660px]">
+                    <ModeSwitch mode={mode} onMode={setMode} />
+                    <div id="trade-source" role="tabpanel" aria-labelledby={`tab-${mode}`} className="sheet relative z-20 rounded-[20px] !bg-white shadow-[0_50px_90px_-40px_rgba(4,8,60,.75)]">
+                      {mode === "defi" ? <WalletBar country={country} onCountry={setCountry} onSubmit={analyse} busy={false} /> : <CefiPanel country={country} onCountry={setCountry} onSubmit={analyseCefi} />}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
         )}
-      </AnimatePresence>
 
-      {phase !== "scanning" && <SiteFooter />}
-    </main>
+        {phase === "idle" && (
+          <>
+            <Atlas country={country} onPick={pickFromAtlas} />
+            <WhoPays />
+            <NewsTeaser />
+            <Reads />
+          </>
+        )}
+        {phase !== "scanning" && <SiteFooter />}
+      </main>
+    </MotionConfig>
   );
 }
 
-/** DeFi (public wallets) or CeFi (uploaded exchange files). */
-function ModeSwitch({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
-  const opts: { id: Mode; label: string; sub: string }[] = [
-    { id: "defi", label: "DeFi", sub: "wallets" },
-    { id: "cefi", label: "CeFi", sub: "exchanges" },
-  ];
+/** What governments really collect, with a way into the full report. */
+function WhoPays() {
   return (
-    <div role="tablist" aria-label="Data source" className="mx-auto mt-8 inline-flex rounded-full border border-line bg-bg/50 p-1 backdrop-blur">
-      {opts.map((o) => (
-        <button
-          key={o.id}
-          role="tab"
-          type="button"
-          aria-selected={mode === o.id}
-          onClick={() => onMode(o.id)}
-          className={`rounded-full px-5 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60 ${mode === o.id ? "bg-[linear-gradient(135deg,#2f6bff,#38e1ff)] font-medium text-white shadow-[0_6px_20px_-8px_rgba(56,225,255,.7)]" : "text-ink-2 hover:text-white"}`}
-        >
-          {o.label} <span className={mode === o.id ? "text-white/80" : "text-ink-3"}>· {o.sub}</span>
-        </button>
-      ))}
-    </div>
+    <section aria-labelledby="pays-title" className="relative z-10 mx-auto max-w-[1320px] px-4 pt-28 sm:px-8 sm:pt-44">
+      <h2 id="pays-title" className="wide max-w-[17ch] text-[clamp(34px,5vw,76px)] leading-[0.98] text-white">What tax offices really bring in</h2>
+      <p className="mb-12 mt-5 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">Real figures governments have published. The bigger the bell, the more crypto tax. Pink was collected in the ordinary way, yellow was billed after audits.</p>
+      <TaxBloom />
+      <Link href="/stats" className="btn btn-line mt-10">See all {JURISDICTIONS.length} countries</Link>
+    </section>
+  );
+}
+
+/** What Gencaso can read today, and what it never asks for. */
+function Reads() {
+  const live = PROTOCOLS.filter((p) => p.status === "live");
+  return (
+    <section aria-labelledby="reads-title" className="relative z-10 mx-auto max-w-[1320px] px-4 pt-28 sm:px-8 sm:pt-44">
+      <h2 id="reads-title" className="wide max-w-[20ch] text-balance text-[clamp(34px,5vw,76px)] leading-[0.98] text-white">{live.length} places it reads today</h2>
+      <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:mt-14 lg:grid-cols-4">
+        {live.map((p) => (
+          <li key={p.id} className="flex items-center gap-3 sm:gap-4">
+            <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[16px] bg-white sm:h-16 sm:w-16"><ProtocolLogo protocol={p.id} size={40} /></span>
+            <span className="min-w-0">
+              <span className="block truncate text-[17px] font-semibold text-white sm:text-[20px]">{p.name}</span>
+              <span className="block text-[14px] text-ink-2">{CATEGORY[p.category]}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-14 grid gap-8 text-[17px] leading-relaxed text-ink-2 sm:mt-20 md:grid-cols-2 md:gap-16">
+        <p className="max-w-[52ch]">
+          Each one was checked against real wallets before we called it live. <Link href="/docs#roadmap" className="link">{roadmapPlannedCount} more are on the roadmap</Link>, in order of size.
+        </p>
+        <p className="max-w-[52ch]">A public address is all it takes. Gencaso never asks for a private key, seed phrase or signature, and refuses one if you paste it by mistake.</p>
+      </div>
+    </section>
   );
 }

@@ -10,7 +10,7 @@ export interface TaxCardData {
   country: CountryCode;
   countryName: string;
   taxUsd: number;
-  /** e.g. "≈ ¥19,204,903.33" — omitted for USD countries */
+  /** e.g. "¥19,204,903.33", omitted for USD countries */
   localLine?: string;
   yearLabel: string;
   /** Short tax-year id for the file name, e.g. FY2025-26 */
@@ -38,7 +38,7 @@ function loadImage(src: string) {
   });
 }
 
-/** CSS font-family of a next/font variable, e.g. --font-serif */
+/** CSS font-family of a next/font variable, e.g. --font-mona */
 const family = (v: string, fallback: string) => (getComputedStyle(document.body).getPropertyValue(v).trim() || "") + `, ${fallback}`;
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -46,141 +46,114 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r);
 }
 
+/** The logo without its soft glow, which would show a cut edge at this size. */
+async function loadMark() {
+  const svg = await (await fetch("/brand/gencaso-mark.svg")).text();
+  return loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<circle[^>]*url\(#g\)[^>]*\/>/, "")));
+}
+
 /** Draws the card from the figures on screen only. Nothing is recalculated here. */
 async function drawCard(d: TaxCardData, flagSvg: string | null): Promise<Blob> {
-  const serif = family("--font-serif", "Georgia, serif");
-  const sans = family("--font-geist-sans", "system-ui, sans-serif");
-  const mono = family("--font-geist-mono", "ui-monospace, monospace");
-  await Promise.all([document.fonts.load(`italic 64px ${serif}`), document.fonts.load(`600 64px ${sans}`), document.fonts.load(`400 20px ${mono}`)]).catch(() => undefined);
-
+  const sans = family("--font-mona", "system-ui, sans-serif");
   const canvas = document.createElement("canvas");
   canvas.width = W * SCALE;
   canvas.height = H * SCALE;
   const ctx = canvas.getContext("2d")!;
   ctx.scale(SCALE, SCALE);
+  ctx.textBaseline = "alphabetic";
+  const type = (weight: number, px: number, wide = false) => {
+    ctx.font = `${weight} ${px}px ${sans}`;
+    if ("fontStretch" in ctx) ctx.fontStretch = wide ? "expanded" : "normal";
+    ctx.letterSpacing = wide ? `${-px * 0.03}px` : "0px";
+  };
+  await Promise.all([document.fonts.load(`400 20px ${sans}`), document.fonts.load(`750 100px ${sans}`)]).catch(() => undefined);
 
-  // Background: the hero card's midnight gradient with blue and violet light
+  // The site's water, lit from the top right
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#0a1430");
-  bg.addColorStop(1, "#04081a");
+  bg.addColorStop(0, "#3363ff");
+  bg.addColorStop(0.5, "#132bcc");
+  bg.addColorStop(1, "#091270");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
-  const glow = (x: number, y: number, r: number, c: string) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, c);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  };
-  glow(0, 0, 720, "rgba(61,123,255,.30)");
-  glow(W, H, 640, "rgba(139,108,255,.22)");
-  glow(W * 0.78, H * 0.2, 380, "rgba(56,225,255,.10)");
-  ctx.strokeStyle = "rgba(120,180,255,.26)";
-  ctx.lineWidth = 1.5;
-  roundRect(ctx, 14, 14, W - 28, H - 28, 34);
-  ctx.stroke();
 
-  // Header: jellyfish + wordmark, and the disclaimer pill
-  const [mark, fish] = await Promise.all([loadImage("/brand/gencaso-mark.svg").catch(() => null), loadImage("/fish.png").catch(() => null)]);
-  if (mark) ctx.drawImage(mark, 56, 46, 54, 54);
+  // The jellyfish, large and cropped by the edge, with the fish passing it
+  const [mark, fish] = await Promise.all([loadMark().catch(() => null), loadImage("/fish.png").catch(() => null)]);
+  if (mark) {
+    ctx.save();
+    ctx.translate(980, 300);
+    ctx.rotate(0.2);
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(mark, -230, -250, 460, 460);
+    ctx.restore();
+    ctx.drawImage(mark, 52, 42, 48, 48);
+  }
+  if (fish) ctx.drawImage(fish, 668, 78, 96, 64);
+
   ctx.fillStyle = "#ffffff";
-  ctx.font = `italic 44px ${serif}`;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("Gencaso", 118, 88);
+  type(750, 34, true);
+  ctx.fillText("Gencaso", 110, 78);
 
-  ctx.font = `500 13px ${sans}`;
-  ctx.letterSpacing = "2.5px";
-  const pill = "ESTIMATE · NOT TAX ADVICE";
-  const pw = ctx.measureText(pill).width + 34;
-  roundRect(ctx, W - 56 - pw, 52, pw, 36, 18);
-  ctx.strokeStyle = "rgba(120,160,255,.28)";
-  ctx.stroke();
-  ctx.fillStyle = "#a3b1d6";
-  ctx.fillText(pill, W - 56 - pw + 17, 75);
-
-  // Eyebrow: flag + country
-  let x = 64;
+  let x = 60;
   if (flagSvg) {
     const flag = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(flagSvg)).catch(() => null);
     if (flag) {
       ctx.save();
-      roundRect(ctx, x, 168, 36, 24, 4);
+      roundRect(ctx, x, 180, 45, 30, 5);
       ctx.clip();
-      ctx.drawImage(flag, x, 168, 36, 24);
+      ctx.drawImage(flag, x, 180, 45, 30);
       ctx.restore();
-      x += 50;
+      x += 60;
     }
   }
-  ctx.fillStyle = "#38e1ff";
-  ctx.font = `500 17px ${sans}`;
-  ctx.letterSpacing = "4.5px";
-  ctx.fillText(`ESTIMATED TAX · ${d.countryName.toUpperCase()}`, x, 187);
+  type(600, 30);
+  ctx.fillText(`Estimated tax in ${d.countryName}`, x, 206);
 
-  // The amount
-  ctx.letterSpacing = "-4px";
-  ctx.fillStyle = "#e8eeff";
-  let size = 132;
   const amount = fmtMoney(d.taxUsd);
-  ctx.font = `600 ${size}px ${sans}`;
-  while (ctx.measureText(amount).width > 860 && size > 70) ctx.font = `600 ${(size -= 4)}px ${sans}`;
-  ctx.fillText(amount, 58, 330);
-  const aw = ctx.measureText(amount).width;
-  ctx.letterSpacing = "0px";
-  ctx.font = `400 28px ${sans}`;
-  ctx.fillStyle = "#6a7aa6";
-  ctx.fillText("USD", 58 + aw + 18, 330);
+  let size = 124;
+  type(750, size, true);
+  while (ctx.measureText(amount).width > 800 && size > 56) type(750, (size -= 4), true);
+  ctx.fillText(amount, 56, 330);
 
-  ctx.font = `400 21px ${mono}`;
-  ctx.fillStyle = "#a3b1d6";
-  ctx.fillText([d.localLine, d.yearLabel + (d.inProgress ? " · in progress" : "")].filter(Boolean).join(" · "), 64, 378);
-
+  type(500, 23);
+  ctx.fillStyle = "#dbe4ff";
+  ctx.fillText([d.localLine, d.yearLabel + (d.inProgress ? " (in progress)" : "")].filter(Boolean).join(", "), 60, 380);
   if (d.provisional) {
-    ctx.font = `500 16px ${sans}`;
-    ctx.fillStyle = "#ffc566";
-    ctx.fillText(`Provisional: ${d.provisional}`.slice(0, 110), 64, 410);
+    type(500, 17);
+    ctx.fillStyle = "#ffe36b";
+    let note = `Provisional: ${d.provisional}`;
+    if (ctx.measureText(note).width > 700) {
+      while (ctx.measureText(note + "…").width > 700) note = note.slice(0, -1);
+      note += "…";
+    }
+    ctx.fillText(note, 60, 414);
   }
 
-  // Three figures
+  // Three figures on a sheet
+  ctx.fillStyle = "#f4f7ff";
+  roundRect(ctx, 40, 446, W - 80, 128, 24);
+  ctx.fill();
   const stats: [string, string, string?][] = [
-    ["NET TRADING RESULT", fmtSigned(d.netTradingResult), d.netTradingResult >= 0 ? "#3ee6a8" : "#ff6b8a"],
-    ["TAXABLE AMOUNT", d.taxableUsd != null ? fmtMoney(d.taxableUsd) : "—"],
-    ["EFFECTIVE RATE", d.effective != null ? fmtPct(d.effective) : "n/a"],
+    ["Net trading result", fmtSigned(d.netTradingResult), d.netTradingResult >= 0 ? "#00754c" : "#c0263c"],
+    ["Taxable amount", d.taxableUsd != null ? fmtMoney(d.taxableUsd) : "n/a"],
+    ["Effective rate", d.effective != null ? fmtPct(d.effective) : "n/a"],
   ];
-  const sw = (W - 128 - 36) / 3;
   stats.forEach(([label, value, color], i) => {
-    const sx = 64 + i * (sw + 18);
-    roundRect(ctx, sx, 446, sw, 104, 22);
-    ctx.fillStyle = "rgba(12,20,44,.62)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(120,160,255,.14)";
-    ctx.stroke();
-    ctx.font = `500 13px ${sans}`;
-    ctx.letterSpacing = "2.5px";
-    ctx.fillStyle = "#6a7aa6";
-    ctx.fillText(label, sx + 22, 482);
-    ctx.letterSpacing = "0px";
-    ctx.font = `500 30px ${mono}`;
-    ctx.fillStyle = color ?? "#e8eeff";
-    ctx.fillText(value, sx + 22, 526);
+    const sx = 72 + i * 366;
+    type(500, 18);
+    ctx.fillStyle = "#38427f";
+    ctx.fillText(label, sx, 494);
+    type(700, 32, true);
+    ctx.fillStyle = color ?? "#0a1148";
+    ctx.fillText(value, sx, 540);
   });
 
-  // Footer: wallet, module, builder
-  ctx.font = `400 16px ${mono}`;
-  ctx.fillStyle = d.isDemo ? "#ffc566" : "#6a7aa6";
-  ctx.fillText(`${d.isDemo ? "Demo wallet · mock data" : /\s/.test(d.address) ? d.address : shortAddr(d.address)} · module ${d.moduleVersion} · for comparison only`, 64, 616);
+  type(500, 18);
+  ctx.fillStyle = d.isDemo ? "#ffe36b" : "#dbe4ff";
+  ctx.fillText(`Estimate, not tax advice. ${d.isDemo ? "Demo wallet, made-up trades" : /\s/.test(d.address) ? d.address : shortAddr(d.address)}`, 60, 628);
   ctx.textAlign = "right";
-  ctx.font = `500 17px ${sans}`;
-  ctx.fillStyle = "#a3b1d6";
-  ctx.fillText(`gencaso · ${SOCIAL.x.handle}`, W - 64, 616);
+  ctx.fillStyle = "#dbe4ff";
+  ctx.fillText(`gencaso.xyz  ${SOCIAL.x.handle}`, W - 60, 628);
   ctx.textAlign = "left";
-
-  if (fish) {
-    ctx.save();
-    ctx.shadowColor = "rgba(56,225,255,.45)";
-    ctx.shadowBlur = 30;
-    ctx.drawImage(fish, W - 64 - 150, 170, 150, 100);
-    ctx.restore();
-  }
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
 }
@@ -211,11 +184,8 @@ export function TaxCardButton({ data }: { data: TaxCardData }) {
       <button
         onClick={run}
         disabled={state === "busy"}
-        className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(100deg,#3d7bff,#38e1ff)] px-4 py-2 text-xs font-medium text-[#03101f] shadow-[0_8px_24px_-8px_rgba(56,225,255,.6)] transition hover:brightness-110 disabled:opacity-60"
+        className="btn btn-main"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-        </svg>
         {state === "busy" ? "Making card…" : state === "error" ? "Try again" : "Download tax card"}
       </button>
     </>

@@ -159,12 +159,12 @@ describe("South Africa", () => {
 });
 
 describe("South Korea", () => {
-  it("does not tax virtual-asset gains before 2027", () => {
+  it("does not tax virtual-asset gains before 2029", () => {
     expect(run("KR", [close(10_000, Date.UTC(2026, 4, 1))]).taxLocal).toBe(0);
   });
-  it("taxes net gains above ₩2.5m at 22% from 2027", () => {
-    const r = run("KR", [close(10_000, Date.UTC(2027, 2, 1))]); // ₩14m
-    expect(r.taxLocal).toBeCloseTo(11_500_000 * 0.22, 2);
+  it("does not tax 2027 gains: the December 2026 amendment moved the start to 2029", () => {
+    const r = run("KR", [close(10_000, Date.UTC(2027, 2, 1))]);
+    expect(r.taxLocal).toBe(0);
     expect(r.provisional).toBeTruthy();
   });
 });
@@ -278,7 +278,7 @@ describe("NFT sales", () => {
     expect(r.taxLocal).toBeCloseTo(130_000, 2);
     expect(r.lines.find((l) => l.label === "NFT sales")?.category).toMatch(/Main NDFL base/);
   });
-  it("South Korea: collectible NFTs are outside virtual-asset tax even from 2027", () => {
+  it("South Korea: collectible NFTs are outside virtual-asset tax", () => {
     expect(run("KR", [nftSale(50_000, Date.UTC(2027, 3, 1))]).taxLocal).toBe(0);
   });
   it("sales without a purchase price are flagged, not taxed", () => {

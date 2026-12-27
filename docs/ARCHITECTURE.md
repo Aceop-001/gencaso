@@ -14,7 +14,7 @@ No database, Redis or ORM yet — nothing needs persistence until accounts/saved
 ```
 Browser                                  Next.js server (Node)                    Public APIs
 ───────                                  ─────────────────────                    ───────────
-[wallet][country][Analyse]
+[wallet][country][See the tax]
    │ POST /api/analyze {address}  ──►  rate limit (6/min/IP)
    │                                   validateAddress()  (rejects keys/seeds)
    │                                   cache hit (<10 min)? ── yes ─► return cached dataset (0 requests)
@@ -47,8 +47,10 @@ switching 🇮🇳 → 🇺🇸 → 🇬🇧 → 🇩🇪 → 🇦🇺 costs zer
 | `src/lib/tax/jurisdictions/*` | Independent, versioned country modules |
 | `src/lib/tax/index.ts` | Jurisdiction registry, tax-year discovery, memoized `calculateTax` |
 | `src/lib/server/*` | Orchestrator + cache, metered HTTP (usage tracking, per-host spacing), rate limiter |
+| `src/lib/taxStats.ts` | Published crypto tax figures and rule-change dates, each with its source (pages `/stats`, `/news`) |
+| `src/lib/news.ts` · `lib/server/news.ts` · `api/news` | Headline feeds: parsing and filtering · five-minute cache · endpoint |
 | `src/app/api/analyze` · `api/usage` | Analysis endpoint · API consumption monitor |
-| `src/components/*` | Caustic background, wallet bar, country selector, scan sequence, results dashboard |
+| `src/components/*` | `ocean/` (WebGL2 water and jellyfish), `Atlas` (country comparison), wallet form, country selector, scan screen, results |
 
 ## 3. Normalized event schema
 
@@ -155,7 +157,7 @@ warning chip next to the module version.
 | 🇷🇺 Russia | Calendar | Digital-currency base: 13% to ₽2.4m, 15% above | Same as perps | Federal Law 418-FZ (from 2025) |
 | 🇸🇬 Singapore | Calendar (assessed next YA) | Not taxable (traders: 0–24%) | Gambling — not taxable | IRAS digital tokens guide |
 | 🇿🇦 South Africa | Mar–Feb | CGT: R40k/R50k exclusion, 40% inclusion (traders: in full) | Capital (foreign gambling not excluded) | SARS tables to 2027 |
-| 🇰🇷 South Korea* | Calendar | 0% to 2026; 22% above ₩2.5m from 2027 | Same as perps | Start date could slip again |
+| 🇰🇷 South Korea* | Calendar | 0% until 2029; then 22% above ₩2.5m | Same as perps | Start date could slip again |
 | 🇱🇰 Sri Lanka* | Apr–Mar | CGT 10%, 15% from 5 Jun 2026 | Same as perps | Amendment Act No. 11 of 2026 |
 | 🇹🇷 Türkiye* | Calendar | No crypto tax in force | Same | 2026 bill status disputed |
 | 🇻🇳 Vietnam* | Calendar | 0.1% of transfer value from 27 Mar 2026 | Same | Circular 32/2026; licensed platforms |
@@ -169,17 +171,20 @@ reporting obligations and references. Years without verified parameters are flag
 
 ## 8. Design system
 
-Tokens in `src/app/globals.css`: `--bg #03060f`, midnight surfaces, electric blue `#3d7bff`, cyan `#38e1ff`,
-restrained violet `#8b6cff`, good/bad/warn. Type: Geist (UI), Geist Mono (figures, tabular nums),
-Instrument Serif italic (single display accent). Glass = translucent midnight + 18px blur + hairline border.
+Tokens in `src/app/globals.css`, on two surfaces with the same names: **water** (the default: saturated blue,
+white text, the jellyfish's pink for the main action) and **sheet** (`.sheet`: a bright page for anything read
+closely or typed into). Components take on whichever surface they sit on. Type: Mona Sans, using its width axis for
+emphasis; Geist for columns of figures, Geist Mono for code.
 
-- **Caustic Pool background** — adapted from OpenDesign's official plugin (MIT, source inspected on GitHub:
-  `nexu-io/open-design/plugins/_official/examples/webgl-caustic-pool/example.html`). Same caustic network and
-  ripple model; recoloured, half-resolution rendering, pauses off-screen/hidden, reduced-motion static frame,
-  CSS fallback without WebGL2, `pointer-events: none`. Landing hero only.
-- **Careers showcase** — inspected; it is a design study, not an installable skill/plugin/component. Its
-  patterns (layered stage, scene transitions that recede/blur, literal labels) informed the wallet bar halo
-  layers, the scan → results transition and the blur-in final figure. No showcase code was used.
+- **Ocean** (`src/components/ocean/`): one WebGL2 canvas behind every page, written for Gencaso with no 3D library.
+  The jellyfish's bell carries a world map; the selected country turns to face the viewer. Its strands carry beads
+  (trades) that speed up while a wallet is being read. Pages place it with `data-medusa` elements, and
+  `data-covers-water` pauses drawing when a sheet fills the screen. Resolution drops on slow machines, reduced
+  motion gets still frames, and without WebGL2 a CSS gradient is shown. `pointer-events: none`.
+- **World map** (`src/lib/world.ts`): a 20,000-point lattice built by `scripts/build-world.mjs` from Natural Earth
+  (public domain).
+- **Country comparison** (`src/lib/compare.ts`): one set of made-up trades taxed by every country module. The trades
+  fall in July to December 2025, which sits inside a single tax year in every supported country.
 - Flags are inline SVG (emoji flags do not render on Windows).
 - Protocol icons (`public/protocols/*.png`, 64 px) are each project's own site icon, shown beside every event's
   source link and on the landing page protocol badges (`ProtocolLogo`).

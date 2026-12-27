@@ -1,28 +1,52 @@
 @import "tailwindcss";
 
-/* GENCASO design tokens — deep black, midnight surfaces, electric blue / cyan, restrained violet. */
+/*
+ * Two surfaces. Water (the default): saturated blue, white text, the jellyfish's pink for the main
+ * action. Sheet (.sheet): a bright page for anything you read closely or type into. Components use
+ * the same token names on both and pick up whichever surface they sit on.
+ */
 :root {
-  --bg: #03060f;
-  --bg-2: #060b1a;
-  --surface: rgba(12, 20, 44, 0.62);
-  --surface-solid: #0a1228;
-  --surface-2: rgba(18, 30, 64, 0.55);
-  --line: rgba(120, 160, 255, 0.12);
-  --line-strong: rgba(120, 180, 255, 0.26);
-  --text: #e8eeff;
-  --text-2: #a3b1d6;
-  --text-3: #6a7aa6;
-  --blue: #3d7bff;
-  --cyan: #38e1ff;
-  --violet: #8b6cff;
-  --good: #3ee6a8;
-  --bad: #ff6b8a;
-  --warn: #ffc566;
+  --bg: #0b1e9e;
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-solid: #1a34d8;
+  --surface-2: rgba(255, 255, 255, 0.1);
+  --line: rgba(214, 226, 255, 0.24);
+  --line-strong: rgba(226, 235, 255, 0.55);
+  --text: #ffffff;
+  --text-2: #dbe4ff;
+  --text-3: #b7c6ff;
+  --link: #ffc2de;
+  --action: #ffa3d0;
+  --on-action: #12093f;
+  --focus: #ffe36b;
+  --good: #7dffc9;
+  --bad: #ffb199;
+  --warn: #ffe36b;
+}
+.sheet {
+  --bg: #f4f7ff;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-2: #e8eeff;
+  --line: rgba(22, 40, 160, 0.15);
+  --line-strong: rgba(22, 40, 160, 0.42);
+  --text: #0a1148;
+  --text-2: #38427f;
+  --text-3: #59639b;
+  --link: #1f3bf0;
+  --action: #1f3bf0;
+  --on-action: #ffffff;
+  --focus: #1f3bf0;
+  --good: #00754c;
+  --bad: #c0263c;
+  --warn: #855000;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: light;
 }
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-bg-2: var(--bg-2);
   --color-surface: var(--surface);
   --color-surface-solid: var(--surface-solid);
   --color-surface-2: var(--surface-2);
@@ -31,44 +55,65 @@
   --color-ink: var(--text);
   --color-ink-2: var(--text-2);
   --color-ink-3: var(--text-3);
-  --color-blue: var(--blue);
-  --color-cyan: var(--cyan);
-  --color-violet: var(--violet);
+  --color-link: var(--link);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-focus: var(--focus);
   --color-good: var(--good);
   --color-bad: var(--bad);
   --color-warn: var(--warn);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-mona);
   --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-serif);
 }
 
-html { background: var(--bg); color-scheme: dark; }
+html { background: #0b1e9e; color-scheme: dark; }
 body {
-  background: var(--bg);
   color: var(--text);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
   min-height: 100dvh;
 }
+.water-still { background: linear-gradient(180deg, #264ff5 0%, #132bcc 38%, #091270 100%); }
 
-::selection { background: rgba(56, 225, 255, 0.28); }
+::selection { background: #ffa3d0; color: #12093f; }
+:where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-.glass {
-  background: linear-gradient(180deg, rgba(16, 26, 56, 0.72), rgba(8, 14, 32, 0.66));
-  border: 1px solid var(--line);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+@layer components {
+  /* Width is the voice: wide for what matters most, normal for reading */
+  .wide { font-stretch: 122%; font-weight: 750; letter-spacing: -0.03em; }
+  .semi { font-stretch: 112%; font-weight: 650; letter-spacing: -0.015em; }
+  /* Columns of figures */
+  .num { font-family: var(--font-figures), system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 44px; padding: 0 1.25rem; border-radius: 12px;
+    font-size: 15px; font-weight: 600; white-space: nowrap;
+    transition: font-stretch 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), background-color 0.2s, transform 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-main { background: var(--action); color: var(--on-action); font-weight: 700; }
+  /* The label opens like the bell does */
+  .btn-main:not(:disabled):hover { font-stretch: 122%; }
+  .btn-line { border: 1.5px solid var(--line-strong); color: var(--text); }
+  .btn-line:hover { background: var(--surface-2); }
+
+  .field {
+    height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface);
+    padding: 0 0.9rem; font-size: 15px; color: var(--text);
+  }
+  .field:hover { border-color: var(--line-strong); }
+  .link { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .link:hover { text-decoration-thickness: 2px; }
 }
 
-.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "ss01" 1; }
-
-.hairline { background: linear-gradient(90deg, transparent, var(--line-strong), transparent); height: 1px; }
-
-.scan-line {
-  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-  animation: scan 1.6s cubic-bezier(.6,0,.4,1) infinite;
+/* The one entrance: the headline opens as the jellyfish swims up */
+.unfurl { animation: unfurl 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.unfurl-2 { animation-delay: 0.16s; }
+@keyframes unfurl {
+  from { font-stretch: 75%; opacity: 0; letter-spacing: -0.06em; }
+  35% { opacity: 1; }
 }
-@keyframes scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
 /* Logo: the bell contracts while the tentacles trail behind, like a swimming jellyfish */
 .jelly-pulse { transform-box: fill-box; transform-origin: 50% 100%; animation: jelly-pulse var(--jelly-period, 4.2s) ease-in-out infinite; }
@@ -77,8 +122,7 @@ body {
 @keyframes jelly-sway { 0%, 100% { transform: skewX(0deg) scaleY(1); } 25% { transform: skewX(4deg) scaleY(.97); } 70% { transform: skewX(-3deg) scaleY(1.02); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 
-/* Scrollbars */
-* { scrollbar-width: thin; scrollbar-color: rgba(120,160,255,.25) transparent; }
+* { scrollbar-width: thin; scrollbar-color: rgba(130, 155, 255, 0.5) transparent; }

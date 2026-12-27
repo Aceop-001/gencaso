@@ -19,7 +19,7 @@ const lastHit = (g.__gencasoLastHit ??= new Map());
 
 // surf: Surf's Data API allows 100 requests/min per key, so backfill requests are spaced 600 ms apart.
 const MIN_INTERVAL_MS: Record<string, number> = { hyperliquid: 60, polymarket: 120, bulk: 100, hertzflow: 100, opensea: 250, dydx: 800, blockscout: 150, surf: 600, coinbase: 120, fx: 0, "fx-cdn": 0 };
-const TIMEOUT_MS: Record<string, number> = { fx: 8_000, "fx-cdn": 8_000, blockscout: 12_000 };
+const TIMEOUT_MS: Record<string, number> = { fx: 8_000, "fx-cdn": 8_000, blockscout: 12_000, news: 8_000 };
 
 /** "blockscout-base" → "blockscout": per-host names share their family's pacing and timeout. */
 const family = (provider: string) => provider.split("-")[0];
@@ -62,7 +62,7 @@ export function retryDelay(res: Response, attempt: number, now = Date.now(), del
   return delays[Math.min(attempt, delays.length - 1)];
 }
 
-async function request<T>(provider: string, url: string, init?: RequestInit): Promise<T> {
+async function requestText(provider: string, url: string, init?: RequestInit): Promise<string> {
   for (let attempt = 0; ; attempt++) {
     await throttle(provider);
     let res: Response;
@@ -74,7 +74,7 @@ async function request<T>(provider: string, url: string, init?: RequestInit): Pr
     }
     const text = await res.text();
     record(provider, res.ok, text.length);
-    if (res.ok) return JSON.parse(text) as T;
+    if (res.ok) return text;
     const delays = (res.status === 429 && PATIENT_429_MS[family(provider)]) || RETRY_DELAYS_MS;
     if (RETRYABLE.has(res.status) && attempt < delays.length) {
       await new Promise((r) => setTimeout(r, retryDelay(res, attempt, Date.now(), delays)));
@@ -83,6 +83,11 @@ async function request<T>(provider: string, url: string, init?: RequestInit): Pr
     throw new Error(`${provider}: HTTP ${res.status}`);
   }
 }
+
+const request = async <T>(provider: string, url: string, init?: RequestInit) => JSON.parse(await requestText(provider, url, init)) as T;
+
+/** For feeds that aren't JSON. */
+export const getText = (provider: string, url: string) => requestText(provider, url);
 
 export const meteredHttp: ProviderHttp = {
   getJson: (provider, url, headers) => request(provider, url, headers ? { headers } : undefined),

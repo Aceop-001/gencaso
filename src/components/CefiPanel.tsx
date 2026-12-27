@@ -46,85 +46,56 @@ export function CefiPanel({ country, onCountry, onSubmit }: { country: CountryCo
   const usable = uploads.reduce((n, u) => n + u.events.length, 0);
 
   return (
-    <div className="w-full text-left">
-      <div className="glass rounded-[28px] p-2">
-        <div className="flex flex-col gap-2 md:flex-row md:items-stretch">
-          <button
-            type="button"
-            onClick={() => input.current?.click()}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragging(false);
-              void addFiles(e.dataTransfer.files);
-            }}
-            className={`flex min-h-16 flex-1 items-center gap-3 rounded-[22px] border border-dashed px-5 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60 ${dragging ? "border-cyan bg-cyan/10" : "border-line-strong bg-bg/60 hover:bg-bg/80"}`}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-cyan">
-              <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
-            </svg>
-            <span>
-              <span className="block text-[15px] text-ink">Drop your exchange CSV here, or click to choose</span>
-              <span className="block text-xs text-ink-3">Gencaso template · several files OK · read in your browser</span>
-            </span>
-          </button>
-          <input ref={input} type="file" accept=".csv,text/csv" multiple hidden onChange={(e) => e.target.files && void addFiles(e.target.files)} />
-          <div className="md:w-[220px]">
-            <CountrySelect value={country} onChange={onCountry} />
-          </div>
-          <button
-            type="button"
-            disabled={!usable}
-            onClick={() => onSubmit(uploads)}
-            className="h-16 rounded-[22px] px-8 font-medium text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan/70 disabled:cursor-not-allowed disabled:opacity-40"
-            style={{ background: "linear-gradient(135deg, #2f6bff 0%, #1fb6ff 60%, #38e1ff 100%)" }}
-          >
-            Calculate →
-          </button>
-        </div>
-
-        {uploads.length > 0 && (
-          <ul className="mt-2 space-y-1 px-3 pb-2 text-sm">
-            {uploads.map((u) => (
-              <li key={u.fileName} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="font-mono text-ink">{u.fileName}</span>
-                <span className="text-ink-3">{u.events.length} of {u.rows} rows read</span>
-                {u.exchanges.length > 0 && <span className="text-ink-3">· {u.exchanges.join(", ")}</span>}
-                {u.issues.length > 0 && <span className="text-warn" title={u.issues.map((i) => `line ${i.line}: ${i.message}`).join("\n")}>· {u.issues.length} skipped (first: line {u.issues[0].line}: {u.issues[0].message})</span>}
-                <button type="button" onClick={() => setUploads((x) => x.filter((y) => y.fileName !== u.fileName))} className="text-ink-3 hover:text-white" aria-label={`Remove ${u.fileName}`}>✕</button>
-              </li>
-            ))}
-          </ul>
-        )}
+    <div>
+      <div className="p-2">
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            void addFiles(e.dataTransfer.files);
+          }}
+          className={`flex min-h-24 w-full flex-col justify-center rounded-[14px] border-2 border-dashed px-4 py-4 text-left transition ${dragging ? "border-link bg-surface-2" : "border-line-strong hover:bg-surface-2"}`}
+        >
+          <span className="text-[17px] font-semibold text-ink">Drop your exchange CSV here, or choose a file</span>
+          <span className="mt-1 text-[14px] text-ink-2">It is read in your browser. Only the dates are sent, to fetch exchange rates.</span>
+        </button>
+        <input ref={input} type="file" accept=".csv,text/csv" multiple hidden onChange={(e) => e.target.files && void addFiles(e.target.files)} />
       </div>
 
-      <div className="mt-4 flex min-h-6 flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] text-ink-3" aria-live="polite">
-        {error ? (
-          <span role="alert" className="text-bad">{error}</span>
-        ) : (
-          <>
-            <span>Your trades stay on your device. Only dates are sent, to fetch exchange rates.</span>
-            <button type="button" onClick={downloadTemplate} className="rounded-full border border-line px-3 py-1 text-ink-2 transition hover:border-line-strong hover:text-ink">
-              Download the CSV template
-            </button>
-          </>
-        )}
-      </div>
-
-      <div className="mt-8 text-center">
-        <div className="text-[11px] uppercase tracking-[0.2em] text-ink-3">Auto-import coming soon</div>
-        <div className="mx-auto mt-3 flex max-w-3xl flex-wrap justify-center gap-2 text-xs">
-          {PLANNED_EXCHANGES.map((x) => (
-            <span key={x} className="rounded-full border border-line bg-bg/40 px-3 py-1 text-ink-2 backdrop-blur">{x}</span>
+      {uploads.length > 0 && (
+        <ul className="space-y-2 px-4 pb-3 text-[14px] sm:px-6">
+          {uploads.map((u) => (
+            <li key={u.fileName} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-semibold text-ink">{u.fileName}</span>
+              <span className="text-ink-2">{u.events.length} of {u.rows} rows read{u.exchanges.length > 0 && ` from ${u.exchanges.join(", ")}`}</span>
+              <button type="button" onClick={() => setUploads((x) => x.filter((y) => y.fileName !== u.fileName))} className="link" aria-label={`Remove ${u.fileName}`}>Remove</button>
+              {u.issues.length > 0 && <span className="w-full text-warn" title={u.issues.map((i) => `line ${i.line}: ${i.message}`).join("\n")}>{u.issues.length} rows skipped. First: line {u.issues[0].line}, {u.issues[0].message}</span>}
+            </li>
           ))}
-        </div>
-        <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-ink-3">
-          Until then, copy rows from any exchange&apos;s futures P&amp;L or transaction history into the template: date, exchange, market, type (realized_pnl, funding, fee, deposit, withdrawal) and amount in USD.
-        </p>
+        </ul>
+      )}
+
+      <div className="grid gap-2 border-t border-line p-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <CountrySelect value={country} onChange={onCountry} />
+        <button type="button" disabled={!usable} onClick={() => onSubmit(uploads)} className="btn btn-main h-16 px-8 text-[17px] sm:w-[190px]">See the tax</button>
+      </div>
+
+      <div className="border-t border-line px-4 py-3 text-[14px] leading-relaxed text-ink-2 sm:px-6" aria-live="polite">
+        {error && <p role="alert" className="font-medium text-bad">{error}</p>}
+        <button type="button" onClick={downloadTemplate} className="link py-1 font-medium">Download the CSV template</button>
+        <details className="mt-1">
+          <summary className="cursor-pointer py-1">How to fill it in</summary>
+          <p className="mt-1 max-w-[60ch]">
+            Copy rows from your exchange&apos;s futures P&amp;L or transaction history: date, exchange, market, type (realized_pnl, funding, fee, deposit or withdrawal) and amount in USD. Direct import is planned for {PLANNED_EXCHANGES.join(", ")}.
+          </p>
+        </details>
       </div>
     </div>
   );

@@ -2,13 +2,13 @@ import { basics, buildResult, calendarYear, money, money0, yearParams } from "..
 import type { Jurisdiction, TaxLine } from "../types";
 
 /**
- * Ukraine — no virtual-asset tax regime in force yet: draft law No. 10225-d (18% PIT + 5% military
- * levy on annual profit, reduced 5% PIT in the first year) passed first reading on 3 Sept 2025.
- * Under the general rules, crypto profit is other income: 18% PIT plus military levy
+ * Ukraine — the virtual-asset tax law (No. 5085-IX, bill 10225-d: 18% PIT + 5% military levy on yearly
+ * net profit) was signed on 23 Dec 2026 and applies from 1 Jul 2027, after every supported year.
+ * Until then, under the general rules, crypto profit is other income: 18% PIT plus military levy
  * (1.5%, raised to 5% from 1 Dec 2024). Module v1.0.0. Calendar year.
  */
 
-const VERSION = "UA-1.1.0";
+const VERSION = "UA-1.1.1";
 const PIT = 0.18;
 const YEARS: Record<string, { levy: number }> = { "2025": { levy: 0.05 }, "2026": { levy: 0.05 } };
 
@@ -53,7 +53,7 @@ export const Ukraine: Jurisdiction = {
     return buildResult(input, {
       country: "UA",
       version: VERSION,
-      rulesEffective: "General PIT rules; virtual-asset law pending",
+      rulesEffective: "General PIT rules; virtual-asset law applies from 1 Jul 2027",
       currency: "UAH",
       rows: b.rows,
       taxLocal: pit + levy,
@@ -65,18 +65,18 @@ export const Ukraine: Jurisdiction = {
       ],
       assumptions: ["Ukrainian tax resident individual."],
       uncertainties: [
-        "Draft law No. 10225-d had not passed second reading as of November 2026. If enacted, its first-year 5% PIT rate on profit from conversions to fiat could apply instead.",
+        "Law No. 5085-IX, signed on 23 December 2026, sets specific crypto tax rules from 1 July 2027. Reports say it includes a lower-rate option in 2027 and 2028 for coins bought before it applies. It does not cover the years here.",
         "Without a specific regime, whether costs and losses can be deducted is unclear; net annual profit is assumed.",
       ],
       missing: b.missing,
       reporting: ["Annual property and income declaration by 1 May of the following year"],
       references: [
         { title: "EY Ukraine: virtual assets taxation bill approved by committee", url: "https://www.ey.com/en_ua/it-tax-law-digest/the-draft-law-on-the-taxation-of-income-from-virtual-assets-approved-by-the-parliamentary-committee" },
-        { title: "LIGA: Ukraine crypto tax draft law passes first reading", url: "https://finance.liga.net/en/cryptoeconomics/news/ukraine-to-tax-profits-from-cryptocurrencies-draft-law-passes-first-reading" },
+        { title: "Cointelegraph: Zelenskyy signs crypto tax law", url: "https://cointelegraph.com/news/zelenskyy-signs-ukraines-crypto-regulation-taxation-bill-law" },
       ],
       carry: 0,
       unsupportedYear: unsupported,
-      provisional: "Virtual-asset tax law (10225-d) not yet passed; general 18% + 5% applied",
+      provisional: "Crypto tax law starts 1 Jul 2027; general 18% + 5% applied until then",
     });
   },
 };

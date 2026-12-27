@@ -179,7 +179,7 @@ export function LivingLogo() {
     <button
       type="button"
       aria-label="GENCASO jellyfish"
-      className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60"
+      className="rounded-full"
       onPointerEnter={(e) => e.pointerType === "mouse" && startle({ x: e.clientX, y: e.clientY, byMouse: true })}
       onPointerDown={(e) => startle({ x: e.clientX, y: e.clientY, byMouse: e.pointerType === "mouse" })}
       onKeyDown={(e) => {
@@ -192,7 +192,7 @@ export function LivingLogo() {
       <span ref={dockRef} className="relative inline-flex shrink-0 items-center justify-center" style={{ width: SIZE, height: SIZE }}>
         {from ? (
           // Empty berth while it's out
-          <span className="h-[22px] w-[22px] rounded-full border border-dashed border-cyan/30" />
+          <span className="h-[22px] w-[22px] rounded-full border border-dashed border-white/50" />
         ) : (
           <Logo size={SIZE} animated />
         )}

@@ -36,7 +36,7 @@ npm run typecheck
 npm run build
 ```
 
-Click **Try the demo wallet** for a clearly labelled synthetic dataset.
+Click **Try a demo wallet** for a clearly labelled synthetic dataset.
 
 ### Optional environment variables
 
@@ -50,7 +50,7 @@ Put these in `.env.local` (never commit it):
 | `SURF_MIN_BALANCE` | Skip Surf when the workspace has fewer credits than this (default 500) |
 | `SURF_MAX_PAGES` | Cap on Surf backfill pages per analysis (default 20) |
 
-API usage counters: `GET /api/usage`.
+API usage counters: `GET /api/usage`. Crypto tax headlines: `GET /api/news`.
 
 ## Coming soon 👀
 
@@ -78,6 +78,6 @@ Issues and pull requests are welcome, especially tax-rule corrections with a lin
 
 [MIT](LICENSE) © 2026 Aceop
 
-Protocol names and logos in `public/protocols/` belong to their owners and are used only to show supported integrations; they are not covered by the MIT license. The caustic background is adapted from OpenDesign's Caustic Pool plugin (MIT).
+Protocol names and logos in `public/protocols/` belong to their owners and are used only to show supported integrations; they are not covered by the MIT license. Map outlines come from Natural Earth (public domain).
 
 Follow the build: [X @aceop_xyz](https://x.com/aceop_xyz) · [GitHub](https://github.com/Aceop-001)

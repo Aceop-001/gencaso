@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from "react";
 
 /**
  * GENCASO mark: a translucent jellyfish.
- *  - glassy bell with a cyan rim (the app's palette: electric blue → cyan → violet)
+ *  - glassy bell with a pale rim, in the pinks of the big jellyfish on the site
  *  - five tentacles of different lengths read as a P&L chart of many trades
  *  - the longest ends in one glowing point: every trade, one calculated figure
  * Geometry is on a 64×64 grid; public/brand/*.svg and src/app/icon.svg use the same paths.
@@ -54,21 +54,21 @@ export function Logo({
     >
       <defs>
         <linearGradient id={g("fill")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8b6cff" stopOpacity=".6" />
-          <stop offset="1" stopColor="#3d7bff" stopOpacity=".32" />
+          <stop offset="0" stopColor="#ff9ccf" stopOpacity=".6" />
+          <stop offset="1" stopColor="#ff8cc4" stopOpacity=".32" />
         </linearGradient>
         <linearGradient id={g("edge")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#9ec3ff" />
-          <stop offset=".55" stopColor="#38e1ff" />
-          <stop offset="1" stopColor="#8b6cff" />
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".55" stopColor="#ffd9ea" />
+          <stop offset="1" stopColor="#ff9ccf" />
         </linearGradient>
         <linearGradient id={g("tent")} gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="60">
-          <stop offset="0" stopColor="#38e1ff" />
-          <stop offset="1" stopColor="#3d7bff" stopOpacity=".25" />
+          <stop offset="0" stopColor="#ffd9ea" />
+          <stop offset="1" stopColor="#ff8cc4" stopOpacity=".25" />
         </linearGradient>
         <radialGradient id={g("glow")} cx=".5" cy=".42" r=".5">
-          <stop offset="0" stopColor="#3d7bff" stopOpacity=".55" />
-          <stop offset="1" stopColor="#3d7bff" stopOpacity="0" />
+          <stop offset="0" stopColor="#ff8cc4" stopOpacity=".55" />
+          <stop offset="1" stopColor="#ff8cc4" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -78,13 +78,13 @@ export function Logo({
         {TENTACLES.map((d) => (
           <path key={d} d={d} />
         ))}
-        <circle {...RESULT_DOT} fill="#38e1ff" stroke="none" style={{ filter: "drop-shadow(0 0 2px #38e1ff)" }} />
+        <circle {...RESULT_DOT} fill="#ffd9ea" stroke="none" style={{ filter: "drop-shadow(0 0 2px #ffd9ea)" }} />
       </g>
 
       <g className={animated ? "jelly-pulse" : undefined}>
         <path d={BELL} fill={`url(#${g("fill")})`} stroke={`url(#${g("edge")})`} strokeWidth={sw * 0.8} strokeLinejoin="round" />
-        <path d={BELL_INNER} fill="#b9a6ff" fillOpacity=".16" />
-        <path d={RIM} fill="none" stroke="#38e1ff" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={BELL_INNER} fill="#ffe6f1" fillOpacity=".16" />
+        <path d={RIM} fill="none" stroke="#ffd9ea" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
         <path d={HIGHLIGHT} fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth={sw * 0.75} strokeLinecap="round" />
         <circle cx="19.6" cy="25" r="1.3" fill="#fff" fillOpacity=".7" />
       </g>
