@@ -13,14 +13,14 @@ import { setOcean } from "@/components/ocean/state";
 import { NavLinks } from "@/components/NavLinks";
 import { NewsTeaser } from "@/components/NewsFeed";
 import { ProtocolLogo } from "@/components/ProtocolLogo";
-import { roadmapPlannedCount } from "@/components/RoadmapLists";
 import { ScanSequence } from "@/components/ScanSequence";
 import { SiteFooter } from "@/components/Socials";
 import { TaxBloom } from "@/components/TaxBloom";
 import { WalletBar } from "@/components/WalletBar";
 import { buildCefiDataset, type CefiUpload } from "@/lib/cefi/dataset";
-import { analyseWallet, fetchRates, withRates } from "@/lib/client/direct";
-import { combineDatasets, walletsOf } from "@/lib/engine/combine";
+import { fetchRates } from "@/lib/client/direct";
+import { readWalletSet } from "@/lib/client/read";
+import { walletsOf } from "@/lib/engine/combine";
 import type { WalletDataset } from "@/lib/engine/schema";
 import { shortAddr } from "@/lib/format";
 import { PROTOCOLS } from "@/lib/registry";
@@ -70,13 +70,7 @@ export default function Home() {
     begin(addrs.length > 1 ? `${addrs.length} wallets: ${addrs.map(shortAddr).join(", ")}` : addrs[0]);
     try {
       // Each wallet is analysed (and cached) on its own, then combined into one report
-      const settled = await Promise.allSettled(addrs.map((a) => analyseWallet(a, refresh)));
-      const ok = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-      const failed = settled.flatMap((r, i) => (r.status === "rejected" ? [`${shortAddr(addrs[i])} could not be analysed: ${(r.reason as Error).message}`] : []));
-      if (!ok.length) throw new Error(failed.join(" "));
-      const merged = combineDatasets(ok.map((r) => r.dataset));
-      const combined = ok.some((r) => r.needsFx) ? await withRates(merged) : merged;
-      show(failed.length ? { ...combined, dataWarnings: [...failed, ...combined.dataWarnings] } : combined);
+      show((await readWalletSet(addrs, refresh)).dataset);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -106,7 +100,7 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative min-h-dvh overflow-x-clip">
+      <main id="main" className="relative min-h-dvh overflow-x-clip">
         <header className="relative z-40 mx-auto flex max-w-[1320px] items-center justify-between px-4 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">
             {/* Touch the jellyfish and it dodges, then comes back; it never navigates */}
@@ -138,7 +132,7 @@ export default function Home() {
                   </h1>
                   <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink-2 sm:text-[18px]">
                     {mode === "defi"
-                      ? `Gencaso reads your perp, prediction market and NFT trades and estimates the tax under the rules of ${JURISDICTIONS.length} countries.`
+                      ? `Gencaso reads your perp, prediction market and NFT trades and estimates the tax under the rules of ${JURISDICTIONS.length} countries. Then it shows what moves that tax and when to file.`
                       : `Gencaso reads your exchange export on your own device and estimates the tax under the rules of ${JURISDICTIONS.length} countries.`}
                   </p>
                   <div className="mt-8 max-w-[660px]">
@@ -156,6 +150,7 @@ export default function Home() {
         {phase === "idle" && (
           <>
             <Atlas country={country} onPick={pickFromAtlas} />
+            <BothSides />
             <WhoPays />
             <NewsTeaser />
             <Reads />
@@ -164,6 +159,28 @@ export default function Home() {
         {phase !== "scanning" && <SiteFooter />}
       </main>
     </MotionConfig>
+  );
+}
+
+/** The two uses: a trader working out their tax, and a tax office checking a return. */
+function BothSides() {
+  const side = "wide text-[clamp(26px,3vw,44px)] leading-[1.02] text-white";
+  return (
+    <section aria-labelledby="sides-title" className="relative z-10 mx-auto max-w-[1320px] px-4 pt-28 sm:px-8 sm:pt-44">
+      <h2 id="sides-title" className="wide max-w-[17ch] text-[clamp(34px,5vw,76px)] leading-[0.98] text-white">The same numbers for both sides</h2>
+      <div className="mt-12 grid gap-14 md:grid-cols-2 md:gap-16">
+        <div>
+          <h3 className={side}>If you owe the tax</h3>
+          <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-2">See whether your losses and fees count, what one more trade would cost you, and every year side by side. Then put the filing date in your calendar.</p>
+          <a href="#main" className="btn btn-main mt-7">Work out my tax</a>
+        </div>
+        <div>
+          <h3 className={side}>If you check returns</h3>
+          <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-2">Compare up to 20 declared amounts with what each wallet&apos;s public trades show. Every result comes with its transactions, so anyone can repeat it.</p>
+          <Link href="/check" className="btn btn-line mt-7">Check a return</Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -198,7 +215,7 @@ function Reads() {
       </ul>
       <div className="mt-14 grid gap-8 text-[17px] leading-relaxed text-ink-2 sm:mt-20 md:grid-cols-2 md:gap-16">
         <p className="max-w-[52ch]">
-          Each one was checked against real wallets before we called it live. <Link href="/docs#roadmap" className="link">{roadmapPlannedCount} more are on the roadmap</Link>, in order of size.
+          Each one was checked against real wallets before we called it live. <Link href="/docs#protocols" className="link">See what each one covers</Link>.
         </p>
         <p className="max-w-[52ch]">A public address is all it takes. Gencaso never asks for a private key, seed phrase or signature, and refuses one if you paste it by mistake.</p>
       </div>

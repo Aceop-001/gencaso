@@ -47,6 +47,13 @@ switching 🇮🇳 → 🇺🇸 → 🇬🇧 → 🇩🇪 → 🇦🇺 costs zer
 | `src/lib/tax/jurisdictions/*` | Independent, versioned country modules |
 | `src/lib/tax/index.ts` | Jurisdiction registry, tax-year discovery, memoized `calculateTax` |
 | `src/lib/server/*` | Orchestrator + cache, metered HTTP (usage tracking, per-host spacing), rate limiter |
+| `src/lib/guide.ts` | What moves the tax: the engine re-run on changed copies of the events |
+| `src/lib/agent.ts` | Ask Gencaso: turns a question into a skill, answers from events and the engine (`/ask` and under each result) |
+| `src/lib/converse.ts` | Works out what a chat message means: a topic, a wallet skill or a follow-up |
+| `src/lib/knowledge.ts` | General crypto tax answers with sources, small talk, and the wording that leads to each |
+| `src/lib/words.ts` | Compares sentences using open-source word vectors in `public/words` (packed by `scripts/build-words.mjs`) |
+| `src/lib/filing.ts` | Filing dates per country with sources, and the calendar file |
+| `src/lib/check.ts` · `lib/client/read.ts` | Declared amounts against on-chain results (page `/check`) · reading wallets one by one within the rate limit |
 | `src/lib/taxStats.ts` | Published crypto tax figures and rule-change dates, each with its source (pages `/stats`, `/news`) |
 | `src/lib/news.ts` · `lib/server/news.ts` · `api/news` | Headline feeds: parsing and filtering · five-minute cache · endpoint |
 | `src/app/api/analyze` · `api/usage` | Analysis endpoint · API consumption monitor |

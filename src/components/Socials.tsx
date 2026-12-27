@@ -18,6 +18,8 @@ export function GitHubIcon({ size = 16 }: { size?: number }) {
 }
 
 const LEGAL_LINKS = [
+  { href: "/ask", label: "Ask" },
+  { href: "/check", label: "Check a return" },
   { href: "/stats", label: "Who pays" },
   { href: "/news", label: "Tax news" },
   { href: "/docs", label: "Docs" },

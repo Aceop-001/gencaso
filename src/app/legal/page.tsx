@@ -50,7 +50,7 @@ export default function LegalPage() {
                 <li><strong>Your responsibility:</strong> you are responsible for your own tax filings and payments, and for checking any figure before relying on it.</li>
                 <li><strong>Limitation of liability:</strong> to the fullest extent the law allows, Gencaso and its builder are not liable for any loss, penalty, interest or damage arising from use of, or reliance on, the site or its outputs.</li>
                 <li><strong>Fair use:</strong> don&apos;t abuse, overload, scrape or attempt to break the service, and don&apos;t use it for anything unlawful, including harassing or targeting other people.</li>
-                <li><strong>Availability:</strong> features, supported protocols and countries may change or stop at any time. Items marked &quot;Coming soon&quot; are plans, not promises.</li>
+                <li><strong>Availability:</strong> features, supported protocols and countries may change or stop at any time. Anything described as planned may never ship.</li>
               </ul>
             </Section>
 

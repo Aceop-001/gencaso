@@ -22,6 +22,9 @@ const SECTIONS = [
   { id: "quick-start", title: "Quick start" },
   { id: "cefi", title: "CeFi mode (exchanges)" },
   { id: "results", title: "Reading your results" },
+  { id: "guide", title: "Tax guide" },
+  { id: "ask", title: "Ask Gencaso" },
+  { id: "check", title: "Check a return" },
   { id: "stats-news", title: "Who pays & tax news" },
   { id: "protocols", title: "Supported protocols" },
   { id: "roadmap", title: "Roadmap (DefiLlama top 67)" },
@@ -125,6 +128,27 @@ export default function DocsPage() {
             [<strong key="k">made up</strong>, "Synthetic demo data, never real."],
           ]}
         />
+      </Section>
+
+      <Section id="guide" title="Tax guide">
+        <p>Under your estimate, the guide explains it using your own trades. Each answer is the same tax engine run again with one thing changed, so it follows your country&apos;s rules exactly as the estimate does.</p>
+        <ul>
+          <li><strong>What moves your tax:</strong> whether losing trades, fees and funding lower it, what being taxed as a business would change, what holding NFTs for over a year would have changed, and, while the year is still running, the effect of open positions if they closed.</li>
+          <li><strong>One more trade:</strong> the tax if another perp trade had made or lost up to $50,000. Countries that tax turnover need a trade size, so we use the average size of your closed perp trades.</li>
+          <li><strong>When to file:</strong> dates from each tax office, with a calendar file. Where a country sets its dates every year and hasn&apos;t announced them, we say so.</li>
+          <li><strong>Every year at once:</strong> each tax year with activity. Losses carried forward are shown but not taken off the next year.</li>
+        </ul>
+        <p>It describes how the rules treat your trades. It doesn&apos;t tell you what to buy, sell or file, and it doesn&apos;t replace an accountant.</p>
+      </Section>
+
+      <Section id="ask" title="Ask Gencaso">
+        <p><Link href="/ask" className="link">Ask Gencaso</Link> is a casual chat. Ask general things like &quot;are airdrops taxed&quot; or &quot;I never reported my crypto&quot;, or paste a public address and ask &quot;how much tax in Germany for 2025&quot;, &quot;show my 5 biggest losses&quot; or &quot;when do I file&quot;. Short follow-ups such as &quot;and in the UK?&quot; work too. The same chat sits under every result.</p>
+        <p>A small open-source language model runs in your browser to work out what you mean. It never writes the answers: those were written beforehand, with official sources where a country is named, and every number comes from the tax engine. It understands English only and sometimes picks the wrong topic, so rephrase if an answer looks off. Your questions stay in your browser.</p>
+      </Section>
+
+      <Section id="check" title="Check a return">
+        <p><Link href="/check" className="link">Check a return</Link> compares a declared amount with what a wallet&apos;s public trades show, for up to 20 returns with up to 5 wallets each. Tax offices and accountants can paste two columns from a spreadsheet. Traders can use it before they file.</p>
+        <p>Amounts within 5% count as a match. If a source or exchange rate is missing, the result says it can&apos;t compare yet. A difference isn&apos;t proof of wrongdoing, and an address doesn&apos;t show who owns it. Declared amounts stay in your browser.</p>
       </Section>
 
       <Section id="stats-news" title="Who pays & tax news">
@@ -232,13 +256,14 @@ export default function DocsPage() {
           <li><strong>Hyperliquid&apos;s 10,000-fill limit:</strong> its API only returns a wallet&apos;s latest 10,000 fills. Gencaso tells you the date older trades are missing from; funding and transfers are still complete.</li>
           <li><strong>Network blocks:</strong> some networks block Polymarket&apos;s API. That source then shows an error and the rest of the analysis continues.</li>
           <li><strong>NFT proceeds are gross:</strong> marketplace fees and royalties aren&apos;t in the sale data. Minted, airdropped or transferred-in NFTs have no purchase price; add the cost yourself.</li>
-          <li><strong>Out of scope:</strong> spot trading, staking, lending, liquidity pools and centralised exchanges. Some of these are on the roadmap in the ⋯ menu.</li>
+          <li><strong>Out of scope:</strong> spot trading, staking, lending, liquidity pools and centralised exchanges.</li>
           <li><strong>Unsettled law:</strong> how perps, prediction markets and NFTs are taxed is unclear in many countries. Provisional results say so.</li>
           <li><strong>Personal situation:</strong> Gencaso doesn&apos;t know your residency, other deductions, carried-forward losses from other sources or local and state taxes, unless the result says it includes them.</li>
         </ul>
       </Section>
 
       <Section id="privacy" title="Privacy & security">
+        <p>Your browser is told to let Gencaso&apos;s pages talk only to Gencaso, Hyperliquid and dYdX, which limits what a malicious script could do if one ever got in.</p>
         <ul>
           <li>Only public data is read. Inputs that look like private keys or seed phrases are rejected before anything is sent.</li>
           <li>API keys stay on the server and are never sent to your browser.</li>

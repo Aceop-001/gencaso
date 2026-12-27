@@ -9,11 +9,13 @@ import { fmtDate, fmtMoney, fmtPct, fmtSigned, shortAddr } from "@/lib/format";
 import { protocolById } from "@/lib/registry";
 import { downloadWorkbook } from "@/lib/workbook";
 import { calculateTax, jurisdiction, taxYearsWithActivity, type CountryCode, type TaxProfile } from "@/lib/tax";
+import { Ask } from "./Ask";
 import { CountrySelect } from "./CountrySelect";
 import { EventsTable } from "./EventsTable";
 import { PnlChart } from "./PnlChart";
 import { TaxBreakdown } from "./TaxBreakdown";
 import { TaxCardButton } from "./TaxCard";
+import { TaxGuide } from "./TaxGuide";
 
 function AnimatedUsd({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -207,6 +209,13 @@ export function Results({ dataset, country, onCountry, onReset, onRefresh }: { d
               <SheetExport onDownload={() => downloadWorkbook(dataset, result, profile, j)} />
             </div>
           </div>
+
+          <TaxGuide dataset={dataset} j={j} years={years} year={year} profile={profile} result={result} onYear={(id) => setYearByCountry((m) => ({ ...m, [country]: id }))} />
+
+          <section aria-labelledby="ask-title" className="mt-16 lg:mt-24">
+            <h2 id="ask-title" className="wide mb-6 text-[clamp(26px,3vw,42px)] leading-tight text-ink">Ask about these trades</h2>
+            <Ask result={{ dataset, country, year: year.id, profile }} />
+          </section>
 
           <div className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
             <TaxBreakdown result={result} j={j} />

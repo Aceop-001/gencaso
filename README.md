@@ -19,6 +19,9 @@ Perp, prediction-market and NFT traders have the messiest tax data in crypto: th
 - **Roadmap:** DefiLlama's top 67 per category, shown in the docs; each is added once verified against real accounts
 - **Never stuck on one source:** if OpenSea is down, NFT trades are rebuilt from on-chain data (Ethereum, Optimism, Base, Arbitrum, Polygon). With a Surf key, Surf fills in Hyperliquid history beyond the API's 10,000-fill limit and stands in for Polymarket when it's blocked
 - **22 countries**, each a separate, versioned tax module with cited sources and a list of what remains uncertain
+- **Tax guide:** the engine re-run on your own trades to show whether losses and fees count, what one more trade would cost, every year side by side, and when to file (with a calendar file)
+- **Ask Gencaso:** a casual chat about crypto tax and your wallet. A small open-source model (minishlab/potion-base-4M, MIT) runs in the browser to work out what you mean; answers are written beforehand with sources, and numbers come from the tax engine
+- **Check a return:** tax offices and accountants can compare up to 20 declared amounts with on-chain activity, with evidence for each
 - **Every number traceable:** normalised events with explorer links, cost basis and fees
 - **Accountant report:** one `.xlsx` (Summary, Tax calculation, Transactions, By asset) that opens in Google Sheets
 - **Shareable tax card:** a PNG of the estimate, made in the browser
@@ -51,20 +54,6 @@ Put these in `.env.local` (never commit it):
 | `SURF_MAX_PAGES` | Cap on Surf backfill pages per analysis (default 20) |
 
 API usage counters: `GET /api/usage`. Crypto tax headlines: `GET /api/news`.
-
-## Coming soon 👀
-
-Planned, not live yet:
-
-- **More chains**: Solana, Base, Arbitrum and more wallets in one combined report
-- **CeFi taxation**: centralised-exchange history alongside on-chain trades
-- **Yield farming & more protocols**: staking, liquidity pools, lending and airdrops
-- **Catch on-chain scammers**: work with governments to trace and flag scam wallets
-- **Find your CA**: match with a crypto-savvy accountant in your country for quick confirmation
-- **Surf fish**: live API usage per second
-- **Web3 & AI hackathons**: remote hackathons open to builders in your country
-
-Watch this repo for updates.
 
 ## Docs
 
