@@ -2,6 +2,7 @@ import { dedupe } from "../engine/summary";
 import type { FinancialEvent, FxTable, OpenPosition, ProviderReport, WalletDataset } from "../engine/schema";
 import { fetchFxTable, FX_CURRENCIES } from "../fx/fx";
 import { BulkDataProvider } from "../providers/bulk";
+import { DydxDataProvider } from "../providers/dydx";
 import { GMXDataProvider } from "../providers/gmx";
 import { JupiterPerpsDataProvider } from "../providers/jupiter";
 import { HertzFlowDataProvider } from "../providers/hertzflow";
@@ -12,6 +13,7 @@ import { PolymarketDataProvider } from "../providers/polymarket";
 import { SurfDataProvider, surfConfigured } from "../providers/surf";
 import type { DataProvider, ProviderResult } from "../providers/types";
 import { validateAddress } from "../validation";
+import { evictOldest } from "./evict";
 import { meteredHttp } from "./http";
 
 /**
@@ -23,7 +25,7 @@ import { meteredHttp } from "./http";
 
 const FRESH_MS = 10 * 60_000;
 const INCREMENTAL: Record<string, boolean> = { hyperliquid: true, polymarket: false, mock: false };
-const PROVIDERS: DataProvider[] = [MockDataProvider, HyperliquidDataProvider, PolymarketDataProvider, BulkDataProvider, HertzFlowDataProvider, GMXDataProvider, JupiterPerpsDataProvider, OpenSeaDataProvider];
+const PROVIDERS: DataProvider[] = [MockDataProvider, HyperliquidDataProvider, PolymarketDataProvider, BulkDataProvider, HertzFlowDataProvider, GMXDataProvider, JupiterPerpsDataProvider, DydxDataProvider, OpenSeaDataProvider];
 
 /** Bump when the normalized event shape changes, so older cached events are refetched in full. */
 const EVENT_SCHEMA = 4; // 2: txHash + market slug for source links; 3: NFT events; 4: Hyperliquid vault withdrawals realize P&L
@@ -37,10 +39,13 @@ interface CacheEntry {
    *  and whether the Polymarket stand-in already ran, so neither is repeated for this address. */
   surf?: { hyperliquid?: number; polymarket?: boolean };
 }
+/** Cached events across all wallets (roughly 1 KB each): least recently used wallets go first. */
+const MAX_CACHED_EVENTS = 200_000;
+const eventCount = (e: CacheEntry) => [...e.perProvider.values()].reduce((n, v) => n + v.events.length, 0);
 const g = globalThis as unknown as { __gencasoCache?: Map<string, CacheEntry> };
 const cache = (g.__gencasoCache ??= new Map());
 
-export async function analyzeWallet(input: string, opts: { refresh?: boolean } = {}): Promise<WalletDataset> {
+export async function analyzeWallet(input: string, opts: { refresh?: boolean; skip?: string[] } = {}): Promise<WalletDataset> {
   const check = validateAddress(input);
   if (!check.ok || !check.kind || !check.normalized) throw new UserError(check.error ?? "Invalid address");
   const address = check.normalized;
@@ -49,7 +54,10 @@ export async function analyzeWallet(input: string, opts: { refresh?: boolean } =
   const entry: CacheEntry = cached?.schema === EVENT_SCHEMA ? cached : { schema: EVENT_SCHEMA, at: 0, perProvider: new Map() };
   const fresh = !opts.refresh && now - entry.at < FRESH_MS;
 
-  const providers = PROVIDERS.filter((p) => p.supports(check.kind!));
+  // Protocols the visitor's browser reads itself (lib/client/direct.ts). With a Surf key the server reads
+  // them too, because Surf's backfill starts from the server's own Hyperliquid fills.
+  const skip = new Set(surfConfigured() ? [] : opts.skip);
+  const providers = PROVIDERS.filter((p) => p.supports(check.kind!) && !skip.has(p.id));
   await Promise.all(
     providers.map(async (p) => {
       const prev = entry.perProvider.get(p.id);
@@ -158,6 +166,8 @@ export async function analyzeWallet(input: string, opts: { refresh?: boolean } =
     surfPrev.report = { ...surfPrev.report, fromCache: true, requests: 0 };
   }
 
+  // A skipped protocol wasn't refreshed: drop its old copy so it can't pass as current
+  for (const id of skip) entry.perProvider.delete(id);
   if (!fresh) entry.at = now;
 
   const all = dedupe([...entry.perProvider.values()].flatMap((v) => v.events)).events;
@@ -182,7 +192,10 @@ export async function analyzeWallet(input: string, opts: { refresh?: boolean } =
       }
     }
   }
+  // Re-insert so the map stays in last-used order, then keep memory bounded
+  cache.delete(address);
   cache.set(address, entry);
+  evictOldest(cache, eventCount, MAX_CACHED_EVENTS);
 
   return {
     address,

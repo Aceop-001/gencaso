@@ -14,6 +14,7 @@ import { ScanSequence } from "@/components/ScanSequence";
 import { SiteFooter } from "@/components/Socials";
 import { WalletBar } from "@/components/WalletBar";
 import { buildCefiDataset, type CefiUpload } from "@/lib/cefi/dataset";
+import { analyseWallet, fetchRates, withRates } from "@/lib/client/direct";
 import { combineDatasets, walletsOf } from "@/lib/engine/combine";
 import type { WalletDataset } from "@/lib/engine/schema";
 import { shortAddr } from "@/lib/format";
@@ -45,17 +46,12 @@ export default function Home() {
     setPhase("scanning");
     try {
       // Each wallet is analysed (and cached) on its own, then combined into one report
-      const one = async (addr: string): Promise<WalletDataset> => {
-        const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address: addr, refresh }) });
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.error ?? `Request failed (${res.status})`);
-        return body as WalletDataset;
-      };
-      const settled = await Promise.allSettled(addrs.map(one));
+      const settled = await Promise.allSettled(addrs.map((a) => analyseWallet(a, refresh)));
       const ok = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
       const failed = settled.flatMap((r, i) => (r.status === "rejected" ? [`${shortAddr(addrs[i])} could not be analysed: ${(r.reason as Error).message}`] : []));
       if (!ok.length) throw new Error(failed.join(" · "));
-      const combined = combineDatasets(ok);
+      const merged = combineDatasets(ok.map((r) => r.dataset));
+      const combined = ok.some((r) => r.needsFx) ? await withRates(merged) : merged;
       setDataset(failed.length ? { ...combined, dataWarnings: [...failed, ...combined.dataWarnings] } : combined);
       setPhase("results");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -70,11 +66,7 @@ export default function Home() {
     setError(null);
     setPhase("scanning");
     try {
-      const times = uploads.flatMap((u) => u.events.map((e) => e.timestamp));
-      const res = await fetch("/api/fx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ times }) });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? `Request failed (${res.status})`);
-      setDataset(buildCefiDataset(uploads, body));
+      setDataset(buildCefiDataset(uploads, await fetchRates(uploads.flatMap((u) => u.events.map((e) => e.timestamp)))));
       setPhase("results");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {

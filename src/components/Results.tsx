@@ -100,13 +100,13 @@ export function Results({ dataset, country, onCountry, onReset, onRefresh }: { d
           <span className="hidden text-xs text-ink-3 sm:inline">synced {fmtDate(dataset.fetchedAt)} UTC</span>
         </div>
         <div className="flex flex-1 flex-wrap items-center gap-2 lg:justify-end">
-          <div className="w-[200px]"><CountrySelect value={country} onChange={onCountry} size="sm" /></div>
+          <div className="w-full sm:w-[200px]"><CountrySelect value={country} onChange={onCountry} size="sm" /></div>
           <label className="sr-only" htmlFor="taxyear">Tax year</label>
-          <select id="taxyear" value={year.id} onChange={(e) => setYearByCountry((m) => ({ ...m, [country]: e.target.value }))} className="h-11 rounded-2xl border border-line bg-surface-2 px-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60">
+          <select id="taxyear" value={year.id} onChange={(e) => setYearByCountry((m) => ({ ...m, [country]: e.target.value }))} className="h-11 min-w-0 flex-1 sm:flex-none rounded-2xl border border-line bg-surface-2 px-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60">
             {years.map((y) => <option key={y.id} value={y.id} className="bg-surface-solid">{y.id}{!j.supportedYears.includes(y.id) ? " (unsupported)" : y.end > dataset.fetchedAt ? " (in progress)" : ""}</option>)}
           </select>
           <label className="sr-only" htmlFor="tradertype">Trader type</label>
-          <select id="tradertype" value={traderType} onChange={(e) => setTraderType(e.target.value as TaxProfile["traderType"])} className="h-11 rounded-2xl border border-line bg-surface-2 px-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60">
+          <select id="tradertype" value={traderType} onChange={(e) => setTraderType(e.target.value as TaxProfile["traderType"])} className="h-11 min-w-0 flex-1 sm:flex-none rounded-2xl border border-line bg-surface-2 px-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60">
             <option value="individual" className="bg-surface-solid">Individual investor</option>
             <option value="business" className="bg-surface-solid">Business / trader</option>
           </select>

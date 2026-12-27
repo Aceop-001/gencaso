@@ -63,7 +63,7 @@ export default function DocsPage() {
 
       <Section id="quick-start" title="Quick start">
         <ol>
-          <li><strong>Paste a public address</strong> into the search box: an EVM address (<code>0x…</code>) or a Solana address.</li>
+          <li><strong>Paste a public address</strong> into the search box: an EVM address (<code>0x…</code>), a Solana address or a dYdX address (<code>dydx1…</code>).</li>
           <li><strong>Pick your country</strong> from the list. You can change it later without reloading anything.</li>
           <li><strong>Click Analyse.</strong> Gencaso checks every supported protocol for that address. Large wallets can take 10–30 seconds the first time.</li>
           <li><strong>Choose the tax year</strong>, trader type (individual or business) and any other income you have, since some countries tax at progressive rates.</li>

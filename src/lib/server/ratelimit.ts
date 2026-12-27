@@ -2,10 +2,12 @@
 const g = globalThis as unknown as { __gencasoBuckets?: Map<string, { tokens: number; at: number }> };
 const buckets = (g.__gencasoBuckets ??= new Map());
 
-const CAPACITY = 6;
-const REFILL_PER_MS = 6 / 60_000; // 6 analyses per minute
+const CAPACITY = 10; // a 5-wallet report can need a second request per wallet
+const REFILL_PER_MS = 10 / 60_000; // 10 analyses per minute
 
 export function allow(clientId: string, now = Date.now()): { ok: boolean; retryAfterS: number } {
+  // Buckets idle for a minute are full again, so forgetting them changes nothing
+  if (buckets.size > 5_000) for (const [k, v] of buckets) if (now - v.at > 60_000) buckets.delete(k);
   const b = buckets.get(clientId) ?? { tokens: CAPACITY, at: now };
   b.tokens = Math.min(CAPACITY, b.tokens + (now - b.at) * REFILL_PER_MS);
   b.at = now;

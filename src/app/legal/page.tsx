@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Disclaimer, privacy and terms of use for Gencaso.",
 };
 
-const UPDATED = "5 November 2026";
+const UPDATED = "27 December 2026";
 
 const SECTIONS = [
   { id: "disclaimer", title: "Disclaimer" },
@@ -34,7 +34,7 @@ export default function LegalPage() {
               <p><strong>We never ask for private keys, seed phrases or wallet signatures</strong>, and we never move funds. Gencaso only reads public data.</p>
               <ul>
                 <li><strong>What you give us:</strong> a public wallet address and, optionally, a country, tax year and &quot;other income&quot; figure.</li>
-                <li><strong>How it&apos;s used:</strong> the address is sent from our server to the public data sources listed below to fetch that wallet&apos;s activity. Tax is then calculated in your browser.</li>
+                <li><strong>How it&apos;s used:</strong> the address is sent to the public data sources listed below to fetch that wallet&apos;s activity. Our server asks most of them; your browser asks Hyperliquid and dYdX directly, so those two also see your IP address, as they would if you visited their sites. Tax is then calculated in your browser.</li>
                 <li><strong>What we keep:</strong> fetched wallet data is held temporarily in server memory so repeat lookups and country switches are fast. It is not sold or shared, and it is cleared when the server restarts.</li>
                 <li><strong>Server logs:</strong> like most websites, the server logs which addresses were analysed and when, to keep the service running and prevent abuse.</li>
                 <li><strong>No accounts or tracking:</strong> there is no sign-up, and we don&apos;t use advertising or analytics cookies.</li>
@@ -56,7 +56,7 @@ export default function LegalPage() {
 
             <Section id="third-parties" title="Third-party data & trademarks">
               <ul>
-                <li>Wallet data comes from public APIs of Hyperliquid, Polymarket, Bulk Trade, HertzFlow and OpenSea, and from data partners where enabled. Prices come from Coinbase and Hyperliquid, and exchange rates from the European Central Bank (via Frankfurter) and a public currency-rate dataset.</li>
+                <li>Wallet data comes from public APIs of Hyperliquid, Polymarket, Bulk Trade, HertzFlow, GMX, Jupiter, dYdX and OpenSea, and from data partners where enabled. Prices come from Coinbase and Hyperliquid, and exchange rates from the European Central Bank (via Frankfurter) and a public currency-rate dataset.</li>
                 <li>We don&apos;t control these services. Their data can be delayed, limited or wrong, and their own terms apply.</li>
                 <li>Names and logos of protocols and countries are used only to show what Gencaso supports. They belong to their owners, and their use doesn&apos;t imply endorsement or partnership.</li>
               </ul>

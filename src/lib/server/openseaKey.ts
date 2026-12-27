@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ProviderHttp } from "../providers/types";
 
@@ -16,7 +17,7 @@ import type { ProviderHttp } from "../providers/types";
 
 const MINT_URL = "https://api.opensea.io/api/v2/auth/keys";
 const RENEW_BEFORE_MS = 24 * 3_600_000;
-const store = () => process.env.OPENSEA_KEY_STORE ?? path.join(process.cwd(), ".cache", "opensea-key.json");
+const store = () => process.env.OPENSEA_KEY_STORE ?? path.join(process.env.VERCEL ? tmpdir() : path.join(process.cwd(), ".cache"), "opensea-key.json");
 
 export interface OpenSeaKey {
   /** Empty for "keyless": send no x-api-key header */

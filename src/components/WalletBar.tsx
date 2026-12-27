@@ -30,7 +30,7 @@ export function WalletBar({
   const parts = splitWallets(value);
   const checks = parts.map((p) => validateAddress(p));
   const allOk = checks.length > 0 && checks.every((c) => c.ok);
-  const badge = !allOk ? null : checks.length > 1 ? `${checks.length} wallets` : checks[0].kind === "demo" ? null : checks[0].kind === "evm" ? "EVM" : "Solana";
+  const badge = !allOk ? null : checks.length > 1 ? `${checks.length} wallets` : checks[0].kind === "demo" ? null : checks[0].kind === "evm" ? "EVM" : checks[0].kind === "dydx" ? "dYdX" : "Solana";
 
   const submit = (raw = value) => {
     const list = splitWallets(raw);
@@ -79,7 +79,7 @@ export function WalletBar({
             }}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder="Enter wallet address  0x…  (add more with commas)"
+            placeholder="Wallet address, or several"
             spellCheck={false}
             autoComplete="off"
             autoCapitalize="off"

@@ -30,6 +30,16 @@ describe("metered HTTP retries", () => {
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
+  it("waits longer on a Hyperliquid 429, whose limit resets each minute", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockImplementation(async () => (fetch.mock.calls.length < 5 ? reply(429) : reply(200, { ok: 1 })));
+    vi.stubGlobal("fetch", fetch);
+    const p = meteredHttp.getJson("hyperliquid", "https://example.test/hl");
+    await vi.runAllTimersAsync();
+    await expect(p).resolves.toEqual({ ok: 1 });
+    expect(fetch).toHaveBeenCalledTimes(5);
+  });
+
   it("does not retry errors that won't fix themselves (404, 401)", async () => {
     const fetch = vi.fn().mockImplementation(async () => reply(404));
     vi.stubGlobal("fetch", fetch);
