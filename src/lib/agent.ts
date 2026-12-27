@@ -7,12 +7,13 @@ import { fmtMoney, fmtSigned } from "./format";
 import { levers, taxWithExtra, type Lever } from "./guide";
 import { PROTOCOLS } from "./registry";
 import { calculateTax, jurisdiction, JURISDICTIONS, taxYearsWithActivity, type CountryCode, type Reference, type TaxProfile, type TaxYear } from "./tax";
+import { SEED_WORDS } from "./seedWords";
 import { validateAddress } from "./validation";
 
 /**
  * The Gencaso agent: reads a question, then answers it from the wallet's own events and the tax
- * engine. It matches words to a fixed set of skills instead of using a language model, so it can't
- * make up a number, nothing typed here is sent to an AI company, and it says so when it's lost.
+ * engine, so every number comes from tested code. An AI model may choose the skill (server/chat.ts),
+ * but it never writes these answers.
  */
 
 export type Intent = "secret" | "stolen" | "safety" | "tax" | "search" | "deadline" | "compare" | "whatif" | "levers" | "open" | "accuracy" | "rules" | "profit" | "coverage" | "help";
@@ -47,6 +48,10 @@ export interface Reply {
   events?: FinancialEvent[];
   countries?: { code: CountryCode; usd: number }[];
   sources?: Reference[];
+  /** Written by the AI model */
+  ai?: boolean;
+  /** Figures in an AI answer that aren't in our checked notes */
+  unchecked?: string[];
   /** Something is needed first: the question is asked again once it's given */
   needs?: "wallet" | "country";
   next?: string[];
@@ -73,17 +78,12 @@ const KINDS: [string, RegExp][] = [
   ["DEPOSIT", /\bdeposits?\b/i], ["WITHDRAWAL", /\bwithdraw/i], ["REWARD", /\brewards?\b/i], ["losing", /\b(loss(es)?|losing|lost|worst)\b/i], ["winning", /\b(wins?|winning|won|profitable|best|profits?)\b/i],
 ];
 const COINS: Record<string, string> = { bitcoin: "BTC", ethereum: "ETH", ether: "ETH", solana: "SOL", ripple: "XRP", dogecoin: "DOGE" };
-/** Everyday words that would otherwise look like a seed phrase. None of them is in the seed word list. */
-const PLAIN = new Set(["the", "how", "did", "for", "was", "are", "and", "were", "trades", "show", "paid", "taxes", "owe", "crypto", "from", "with", "does", "why", "my", "is"]);
 const PROTOCOL_WORDS = new Map(PROTOCOLS.filter((p) => p.status === "live").flatMap((p) => [[p.id.toLowerCase(), p.id], [p.name.toLowerCase(), p.id]] as [string, string][]));
 
-function hasSeedPhrase(text: string) {
-  let run = 0;
-  for (const w of text.trim().split(/\s+/)) {
-    run = /^[a-z]{3,8}$/.test(w) && !PLAIN.has(w) ? run + 1 : 0;
-    if (run >= 12) return true;
-  }
-  return false;
+/** Twelve words in a row with at most one that isn't a seed word, which allows for a typo. Numbering is ignored. */
+export function hasSeedPhrase(text: string) {
+  const known = text.toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w) => SEED_WORDS.has(w));
+  return known.some((_, i) => i + 12 <= known.length && known.slice(i, i + 12).filter(Boolean).length >= 11);
 }
 
 const short = (s: string) => `${s.slice(0, 6)}…${s.slice(-4)}`;
@@ -237,7 +237,7 @@ export function answer(q: Question, ctx: Context): Reply {
     case "secret":
       return { text: ["That looked like a seed phrase. I didn't show it, send it or save it, and I never need one.", "Treat it as exposed if you've typed it into any website. Move your funds to a new wallet with a new phrase. For tax, your public address is all I need."] };
     case "safety":
-      return { text: ["I only need a public address. Never type a private key or seed phrase here or anywhere else.", "What you type stays in your browser. To read a wallet, its address goes to our server and to the protocols you traded on. We don't use accounts or tracking, and no AI company sees your questions."], next: ["What can you read?", "How do you work?"] };
+      return { text: ["I only need a public address. Never type a private key or seed phrase here or anywhere else.", "To read a wallet, its address goes to our server and to the protocols you traded on. We don't use accounts or tracking.", "When AI answers are on, this chat goes to an AI model through our server, with wallet addresses shortened first and nothing that looks like a seed phrase. Turn AI off under the message box and questions stay in your browser."], next: ["What can you read?", "How do you work?"] };
     case "stolen":
       return {
         text: [

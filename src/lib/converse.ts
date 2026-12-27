@@ -13,6 +13,23 @@ export interface Mind { reader: Reader; known: { phrase: Phrase; target: Target 
 /** What the last answer was about, so "and in Germany?" makes sense */
 export interface Turn { q: Question; topic?: Topic }
 
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+const WRITTEN = new Set(TOPICS.flatMap((t) => [t.title ?? "", ...t.asks]).map(plain));
+
+/**
+ * Whether Gencaso can answer by itself for sure: safety, wallets, wallet questions in plain words, and
+ * questions we wrote an answer for. Everything else is a conversation, so the AI model gets it when it's on.
+ */
+export function certain(turn: Turn & { near?: Topic[] }, text: string, hasWallet: boolean, last?: Turn): boolean {
+  const { q, topic } = turn;
+  if (["secret", "safety"].includes(q.intent) || q.addresses.length || q.search.hash) return true;
+  if (topic) return WRITTEN.has(plain(text)) || (topic === last?.topic && !!q.country && !!topic.in?.[q.country]);
+  if (turn.near) return false;
+  const short = text.trim().split(/\s+/).length <= 9;
+  return short && ((hasWallet && WALLET.has(q.intent)) || ((q.intent === "deadline" || q.intent === "rules") && !!q.country));
+}
+const WALLET = new Set<Intent>(["tax", "search", "compare", "whatif", "levers", "open", "accuracy", "profit"]);
+
 export function wake(words: Words): Mind {
   const asks = [...TOPICS.flatMap((topic) => (topic.title ? [topic.title, ...topic.asks] : topic.asks).map((text) => ({ text, target: { topic } as Target }))), ...Object.entries(SKILLS).flatMap(([skill, list]) => list.map((text) => ({ text, target: { skill: skill as Intent } as Target })))];
   const under = new Map<string, Set<string>>();

@@ -50,6 +50,7 @@ switching 🇮🇳 → 🇺🇸 → 🇬🇧 → 🇩🇪 → 🇦🇺 costs zer
 | `src/lib/guide.ts` | What moves the tax: the engine re-run on changed copies of the events |
 | `src/lib/agent.ts` | Ask Gencaso: turns a question into a skill, answers from events and the engine (`/ask` and under each result) |
 | `src/lib/converse.ts` | Works out what a chat message means: a topic, a wallet skill or a follow-up |
+| `src/lib/server/chat.ts` · `api/chat` · `lib/client/chat.ts` | The AI half of the chat: instructions and checked notes, the one tool that hands over to the tax engine, figure check, limits · streaming endpoint · browser side and fallback |
 | `src/lib/knowledge.ts` | General crypto tax answers with sources, small talk, and the wording that leads to each |
 | `src/lib/words.ts` | Compares sentences using open-source word vectors in `public/words` (packed by `scripts/build-words.mjs`) |
 | `src/lib/filing.ts` | Filing dates per country with sources, and the calendar file |

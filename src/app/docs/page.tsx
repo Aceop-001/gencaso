@@ -57,7 +57,7 @@ export default function DocsPage() {
           <li><strong>Read-only:</strong> only a public address is needed. Gencaso never asks for keys, seed phrases or signatures.</li>
           <li><strong>Instant country switching:</strong> the wallet&apos;s data is fetched once. Switching country re-runs the maths in your browser with 0 API calls.</li>
           <li><strong>Traceable:</strong> every figure comes from listed events, each with a link to its transaction or market.</li>
-          <li><strong>No AI in the maths:</strong> profits, losses, fees and tax are computed by ordinary, unit-tested code. Nothing is guessed by a language model.</li>
+          <li><strong>No AI in the maths:</strong> profits, losses, fees and tax are computed by ordinary, unit-tested code. The chat&apos;s AI model never works out a tax figure.</li>
           <li><strong>Honest about gaps:</strong> missing history, unsettled law and assumptions are shown next to the result, never hidden.</li>
         </ul>
         <p>Gencaso gives <strong>estimates, not tax advice</strong>. See the <Link href="/legal#disclaimer" className="link">disclaimer</Link>.</p>
@@ -143,7 +143,8 @@ export default function DocsPage() {
 
       <Section id="ask" title="Ask Gencaso">
         <p><Link href="/ask" className="link">Ask Gencaso</Link> is a casual chat. Ask general things like &quot;are airdrops taxed&quot; or &quot;I never reported my crypto&quot;, or paste a public address and ask &quot;how much tax in Germany for 2025&quot;, &quot;show my 5 biggest losses&quot; or &quot;when do I file&quot;. Short follow-ups such as &quot;and in the UK?&quot; work too. The same chat sits under every result.</p>
-        <p>A small open-source language model runs in your browser to work out what you mean. It never writes the answers: those were written beforehand, with official sources where a country is named, and every number comes from the tax engine. It understands English only and sometimes picks the wrong topic, so rephrase if an answer looks off. Your questions stay in your browser.</p>
+        <p>Two parts work together. An open-source AI model does the talking, in most languages, with our checked notes in front of it. The tax engine does the counting: questions about your wallet&apos;s tax are handed to it, and it runs in your browser. AI answers say so, can be wrong, and point out amounts and percentages that aren&apos;t in our notes.</p>
+        <p>The AI sees the chat with wallet addresses shortened, and never anything that looks like a seed phrase. You can turn it off under the message box. Then, or when the AI can&apos;t be reached, a small model in your browser picks from answers written in advance, in English only. It sometimes picks the wrong topic, so rephrase if an answer looks off.</p>
       </Section>
 
       <Section id="check" title="Check a return">

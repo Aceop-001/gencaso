@@ -1,49 +1,91 @@
-# Gencaso 🪼
+<a href="https://gencaso.xyz"><img src="docs/art/banner.svg" width="100%" alt="Gencaso. Paste a wallet. See the tax."></a>
 
-**Get your crypto tax ready.** Paste a public wallet, pick a country, and get an auditable tax estimate in USD and your local currency for **Perpetual DEX, Prediction Market and NFT** activity. Switch between 22 countries instantly: the same data is re-taxed in your browser, with no new requests.
+<h3 align="center"><a href="https://gencaso.xyz">Open Gencaso</a> &nbsp;&nbsp; <a href="https://gencaso.xyz/ask">Ask it anything</a> &nbsp;&nbsp; <a href="https://gencaso.xyz/docs">Read the docs</a></h3>
 
-🌐 **[gencaso.xyz](https://gencaso.xyz)**
+Gencaso turns a public wallet address into a crypto tax estimate you can check line by line. It reads your perp, prediction market and NFT trades, applies the tax rules of one of 22 countries, and links the figures back to the trades behind them.
 
-> Estimates only — not tax, legal or financial advice. Read-only: Gencaso never asks for private keys or seed phrases.
+It only reads. It never asks for a private key, a seed phrase or a signature.
 
-## What is Gencaso?
+<img src="docs/art/flow.svg" width="100%" alt="A public wallet becomes one list of events, then the rules of your country are applied, then you see your tax.">
 
-Perp, prediction-market and NFT traders have the messiest tax data in crypto: thousands of fills, hourly funding, markets that resolve to zero, NFTs paid in ETH. Gencaso pulls that history from each protocol's public data, turns it into one standard list of events, and applies the tax rules of the country you pick. Every figure links back to its transaction, and gaps such as missing history or unsettled law are shown, never hidden.
+## See it
 
-**How it works:** paste a public wallet → pick your country → get your estimated tax.
+<a href="https://gencaso.xyz"><img src="docs/art/result.webp" width="100%" alt="An estimated tax bill for the demo wallet, beside a glowing jellyfish with a world map on its bell"></a>
 
-## Features
+<table>
+<tr>
+<td width="50%"><a href="https://gencaso.xyz/ask"><img src="docs/art/chat.webp" alt="The Ask Gencaso chat explaining how Germany taxes staking"></a></td>
+<td width="50%"><a href="https://gencaso.xyz"><img src="docs/art/guide.webp" alt="The tax guide showing how losses, fees and one more trade change the tax"></a></td>
+</tr>
+<tr>
+<td><b>Ask Gencaso.</b> Chat about crypto tax, or about your own trades.</td>
+<td><b>Tax guide.</b> What lowers your tax, what one more trade would cost, and when to file.</td>
+</tr>
+<tr>
+<td><a href="https://gencaso.xyz/ask"><img src="docs/art/ask.webp" alt="The chat's start screen with questions floating in bubbles"></a></td>
+<td><a href="https://gencaso.xyz/stats"><img src="docs/art/stats.webp" alt="A page of published crypto tax figures drawn as jellyfish bells"></a></td>
+</tr>
+<tr>
+<td><b>In plain words.</b> Pick a bubble or type like you'd text a friend.</td>
+<td><b>Who pays.</b> What governments have published about crypto tax, with sources.</td>
+</tr>
+</table>
 
-- **Live data:** Hyperliquid, Polymarket, Bulk Trade, HertzFlow, GMX (Arbitrum, Avalanche), Jupiter Perps, dYdX and OpenSea (public APIs, read-only)
-- **DeFi and CeFi modes:** combine up to 5 wallets, or upload exchange exports (read in your browser)
-- **Roadmap:** DefiLlama's top 67 per category, shown in the docs; each is added once verified against real accounts
-- **Never stuck on one source:** if OpenSea is down, NFT trades are rebuilt from on-chain data (Ethereum, Optimism, Base, Arbitrum, Polygon). With a Surf key, Surf fills in Hyperliquid history beyond the API's 10,000-fill limit and stands in for Polymarket when it's blocked
-- **22 countries**, each a separate, versioned tax module with cited sources and a list of what remains uncertain
-- **Tax guide:** the engine re-run on your own trades to show whether losses and fees count, what one more trade would cost, every year side by side, and when to file (with a calendar file)
-- **Ask Gencaso:** a casual chat about crypto tax and your wallet. A small open-source model (minishlab/potion-base-4M, MIT) runs in the browser to work out what you mean; answers are written beforehand with sources, and numbers come from the tax engine
-- **Check a return:** tax offices and accountants can compare up to 20 declared amounts with on-chain activity, with evidence for each
-- **Every number traceable:** normalised events with explorer links, cost basis and fees
-- **Accountant report:** one `.xlsx` (Summary, Tax calculation, Transactions, By asset) that opens in Google Sheets
-- **Shareable tax card:** a PNG of the estimate, made in the browser
-- No accounts, no tracking, no AI in the maths: profits, losses and tax are computed in code and covered by unit tests
+The demo wallet's trades are made up, and marked that way in the app.
 
-## Run locally
+## What it reads
 
-Requires Node.js 20+.
+<p>
+<img src="public/protocols/hyperliquid.png" width="44" height="44" alt="Hyperliquid" title="Hyperliquid">&nbsp;&nbsp;
+<img src="public/protocols/polymarket.png" width="44" height="44" alt="Polymarket" title="Polymarket">&nbsp;&nbsp;
+<img src="public/protocols/gmx.png" width="44" height="44" alt="GMX" title="GMX">&nbsp;&nbsp;
+<img src="public/protocols/dydx.jpg" width="44" height="44" alt="dYdX" title="dYdX">&nbsp;&nbsp;
+<img src="public/protocols/jupiter.png" width="44" height="44" alt="Jupiter Perps" title="Jupiter Perps">&nbsp;&nbsp;
+<img src="public/protocols/opensea.png" width="44" height="44" alt="OpenSea" title="OpenSea">&nbsp;&nbsp;
+<img src="public/protocols/bulk.png" width="44" height="44" alt="Bulk Trade" title="Bulk Trade">&nbsp;&nbsp;
+<img src="public/protocols/hertzflow.png" width="44" height="44" alt="HertzFlow" title="HertzFlow">
+</p>
+
+Hyperliquid, Polymarket, GMX (Arbitrum and Avalanche), dYdX, Jupiter Perps, OpenSea, Bulk Trade and HertzFlow are live. For centralised exchanges, upload your trade export and it's read in your browser. New protocols are added once they've been checked against real accounts. The [roadmap](docs/ROADMAP.md) lists what's next.
+
+## What you can do with it
+
+| | |
+|---|---|
+| **Switch country instantly** | The same trades are taxed again in your browser under any of 22 rule sets, each with its legal sources and open questions |
+| **Combine wallets** | Up to five at once, or a file from an exchange |
+| **Check a return** | Tax offices and accountants can compare up to 20 declared amounts with what the wallets show |
+| **Hand it over** | One spreadsheet with the summary, the calculation and each transaction, ready for an accountant |
+| **Share it** | A tax card made in your browser |
+| **Follow the rules** | Crypto tax news and published figures by country |
+
+## The AI talks. The code counts.
+
+Language models are good at conversation and bad at sums, so Gencaso keeps the two apart.
+
+- **An open-weight model** (`openai/gpt-oss-120b` by default) handles the chat. It gets Gencaso's checked notes with every question, and its answers are labelled as AI.
+- **The tax engine** produces the figures for your wallet. When a question needs one, the model has to call the engine, which runs in your browser on your own trades.
+- **Figures are checked.** Money and percentages in an AI answer that aren't in the notes or the conversation are pointed out.
+- **Privacy comes first.** Wallet addresses are shortened before the model sees them, seed phrases are stopped in the browser and again on the server, and only providers that don't train on prompts are used.
+- **It works without AI too.** Visitors can turn it off. Then a [3.6 MB open-source model](https://huggingface.co/minishlab/potion-base-4M) in the browser picks from answers written in advance.
+
+## Run it
+
+You need Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/Aceop-001/gencaso.git
+cd gencaso
 npm install
-npm run dev        # http://localhost:3000
-npm test           # financial and tax unit tests
-npm run typecheck
-npm run build
+npm run dev
 ```
 
-Click **Try a demo wallet** for a clearly labelled synthetic dataset.
+Open http://localhost:3000 and choose **Try a demo wallet**. `npm test` runs the money and tax tests, `npm run typecheck` and `npm run build` do what they say.
 
-### Optional environment variables
+<details>
+<summary><b>Optional settings</b></summary>
 
-Put these in `.env.local` (never commit it):
+Put these in `.env.local` and never commit it.
 
 | Variable | Purpose |
 |---|---|
@@ -52,21 +94,29 @@ Put these in `.env.local` (never commit it):
 | `SURF_API_KEY` | Optional [Surf](https://asksurf.ai) Data API key (server-side only). Adds older Hyperliquid fills and a Polymarket stand-in. Without it, Surf is simply skipped. |
 | `SURF_MIN_BALANCE` | Skip Surf when the workspace has fewer credits than this (default 500) |
 | `SURF_MAX_PAGES` | Cap on Surf backfill pages per analysis (default 20) |
+| `CHAT_MODEL` | Another model for the chat, by its [AI Gateway](https://vercel.com/ai-gateway/models) name |
+| `CHAT_URL`, `CHAT_KEY` | Your own model server instead, if it speaks the OpenAI chat format, such as Ollama. The key is only sent to that server |
 
-API usage counters: `GET /api/usage`. Crypto tax headlines: `GET /api/news`.
+On Vercel the chat signs in to AI Gateway as your project, so it needs no key. Your account needs AI Gateway credit.
 
-## Docs
+`GET /api/usage` counts API calls. `GET /api/news` returns the headlines.
 
-Full user docs at `/docs` on the site · [Architecture](docs/ARCHITECTURE.md) · [Roadmap and verification log](docs/ROADMAP.md) · Legal page at `/legal`
+</details>
 
-## Contributing
+## Look inside
 
-Issues and pull requests are welcome, especially tax-rule corrections with a link to an official source.
+- [Architecture](docs/ARCHITECTURE.md): how an address becomes a number
+- [Roadmap and verification log](docs/ROADMAP.md): what was checked, how, and what's still open
+- [Docs](https://gencaso.xyz/docs) and [legal page](https://gencaso.xyz/legal)
 
-## License
+## Help out
 
-[MIT](LICENSE) © 2026 Aceop
+The most useful thing you can send is a tax rule correction with a link to an official source. [Open an issue](https://github.com/Aceop-001/gencaso/issues) or a pull request.
 
-Protocol names and logos in `public/protocols/` belong to their owners and are used only to show supported integrations; they are not covered by the MIT license. Map outlines come from Natural Earth (public domain).
+## The small print
 
-Follow the build: [X @aceop_xyz](https://x.com/aceop_xyz) · [GitHub](https://github.com/Aceop-001)
+Gencaso gives estimates. It isn't tax, legal or financial advice, so have an accountant confirm anything you file.
+
+[MIT](LICENSE) © 2026 Aceop. Protocol names and logos in `public/protocols/` belong to their owners and are used only to show supported integrations; they are not covered by the MIT license. Map outlines come from Natural Earth (public domain).
+
+Follow the build on [X](https://x.com/aceop_xyz).
